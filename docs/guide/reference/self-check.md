@@ -19,3 +19,9 @@ Write your own prediction first. Then compare it with the explanation and run th
 - **Prediction.** A Contact of another Company returns `404`. The current primary is kept. If the clear and the assignment run separately, a failure between them can leave the Company without a primary.
 - **Reason.** The ownership check rejects a foreign Contact before the write. An atomic batch protects both changes from partial application, and the index limits how many primary contacts there are. Cache keys that include `companyId` separate the data sets in the browser.
 - **Evidence.** In `T-0.2-02`, compare the `404` and the `isPrimary` value in D1. In `T-0.2-03`, switch during a request and check that a late response stays in its own Company's cache or is cancelled, and that the screen shows the contacts of the selected Company.
+
+## v0.3 · Deal graph and concurrent write {#self-check-v0-3}
+
+- **Prediction.** The graph rule rejects `WON → QUALIFICATION`. Of two identical concurrent transitions from the same starting state, only one write changes the deal, and a repeat or a conflict returns `409`.
+- **Reason.** A pure function can check a pair of states without D1. The concurrent write also depends on a conditional operation on the current row.
+- **Evidence.** In `T-0.3-02`, run the forbidden-pair test and the Worker check. For the race, compare the responses and the final `stage` and `version`. Check that the version increased once.

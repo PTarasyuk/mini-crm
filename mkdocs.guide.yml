@@ -11,6 +11,7 @@ nav:
   - v0.0 First local run: v0.0.md
   - v0.1 Save the first company: v0.1.md
   - v0.2 Contacts and the primary contact: v0.2.md
+  - v0.3 Deals and the pipeline: v0.3.md
   - Reference:
       - Before the first task: reference/minimum.md
       - Self-check: reference/self-check.md

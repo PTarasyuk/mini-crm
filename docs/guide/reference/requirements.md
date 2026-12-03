@@ -30,7 +30,7 @@ As a CRM user, I want to choose a primary Contact for a Company, so I know whom 
 - A Contact of another Company returns `404`. The current primary Contact stays.
 - After two concurrent requests, a Company has at most one row with `isPrimary = 1`. A partial unique index in D1 keeps that constraint.
 
-**`v0.3` · Deal transition · `T-0.3-01`, `T-0.3-02`**
+**[`v0.3`](../v0.3.md#v0-3) · Deal transition · [`T-0.3-01`](../v0.3.md#t-0-3-01), [`T-0.3-02`](../v0.3.md#t-0-3-02)**
 
 As a CRM user, I want to move a Deal only to an allowed state, so the pipeline shows the actual course of the deal.
 
