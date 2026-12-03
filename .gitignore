@@ -7,6 +7,7 @@ coverage/
 # Local tool state
 .turbo/
 .wrangler/
+.pnpm-store/
 
 # Local environment variables
 .env
