@@ -13,3 +13,9 @@ Write your own prediction first. Then compare it with the explanation and run th
 - **Prediction.** Both `SELECT` queries can see that the row does not exist yet. For identical normalized IDs, the database keeps one row. The clients receive one `201` and one `409` regardless of which request wins.
 - **Reason.** There is a gap between the read and the write where another request can pass. The unique index is applied at the write. Blank values are normalized to `NULL`, and this index allows several rows for it.
 - **Evidence.** In `T-0.1-02`, compare both statuses and the row count for the normalized ID. Separately check that two Companies without a taxId are created.
+
+## v0.2 · Primary contact and switching Company {#self-check-v0-2}
+
+- **Prediction.** A Contact of another Company returns `404`. The current primary is kept. If the clear and the assignment run separately, a failure between them can leave the Company without a primary.
+- **Reason.** The ownership check rejects a foreign Contact before the write. An atomic batch protects both changes from partial application, and the index limits how many primary contacts there are. Cache keys that include `companyId` separate the data sets in the browser.
+- **Evidence.** In `T-0.2-02`, compare the `404` and the `isPrimary` value in D1. In `T-0.2-03`, switch during a request and check that a late response stays in its own Company's cache or is cancelled, and that the screen shows the contacts of the selected Company.

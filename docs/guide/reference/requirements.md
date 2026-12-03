@@ -22,7 +22,7 @@ As a CRM user, I want to add a Company with a unique `taxId`, so the directory d
 - A request without a valid `name` returns `400`. Changing a missing Company returns `404`.
 - Two concurrent requests with the same `taxId` after normalization return one `201` and one `409`. D1 keeps one row with that `taxId`.
 
-**`v0.2` · Primary Contact · `T-0.2-01`, `T-0.2-02`**
+**[`v0.2`](../v0.2.md#v0-2) · Primary Contact · [`T-0.2-01`](../v0.2.md#t-0-2-01), [`T-0.2-02`](../v0.2.md#t-0-2-02)**
 
 As a CRM user, I want to choose a primary Contact for a Company, so I know whom to reach first.
 
