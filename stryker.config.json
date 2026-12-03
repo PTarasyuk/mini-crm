@@ -1,0 +1,14 @@
+{
+  "testRunner": "vitest",
+  "mutate": ["apps/crm-monolith/src/deals/deal-stage-policy.ts"],
+  "plugins": ["@stryker-mutator/vitest-runner"],
+  "coverageAnalysis": "perTest",
+  "vitest": {
+    "configFile": "vitest.mutation.config.mts",
+    "related": false
+  },
+  "reporters": ["clear-text", "html", "json"],
+  "htmlReporter": { "fileName": "coverage/mutation/index.html" },
+  "jsonReporter": { "fileName": "coverage/mutation/mutation.json" },
+  "thresholds": { "high": 80, "low": 60, "break": null }
+}

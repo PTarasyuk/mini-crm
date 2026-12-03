@@ -1,0 +1,34 @@
+name: Mutation testing
+on:
+  pull_request:
+    paths:
+      - 'apps/**/src/**/deal-stage-policy.ts'
+      - 'tests/mutation/**'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - 'stryker.config.json'
+      - 'vitest.mutation.config.mts'
+      - '.github/workflows/mutation.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  mutation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .node-version
+      - uses: pnpm/action-setup@v4
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec vitest run --config vitest.mutation.config.mts
+      - run: pnpm exec stryker run
+      - uses: actions/upload-artifact@v7
+        with:
+          name: mutation-report
+          path: coverage/mutation/
+          if-no-files-found: error
+          retention-days: 30
