@@ -8,13 +8,13 @@ The examples below come from the current tasks. `CRM user` in the early versions
 
 Store user stories in English in `specs/features/F-…/spec.md` for that feature. In `## User Stories`, describe the role, the action, and the value. In `## Acceptance`, record the criteria you can check. If there are several stories, group the criteria by story.
 
-In `v0.0`, add the stories while you create the feature files in `T-0.0-03`. From `v0.1`, after you run the generator, fill in the section in `spec.md` before you give the AI the implementation prompt. A ready example for creating a Company is in `specs/features/F-0.1-01/spec.md` in task `T-0.1-02`.
+In `v0.0`, add the stories while you create the feature files in `T-0.0-03`. From [`v0.1`](../v0.1.md#v0-1), after you run the generator, fill in the section in `spec.md` before you give the AI the implementation prompt. A ready example for creating a Company is in `specs/features/F-0.1-01/spec.md` in task [`T-0.1-02`](../v0.1.md#t-0-1-02).
 
 Save `spec.md` in Git together with the feature documents. In the GitHub Issue, state a short goal, the `Task ID`, and a link to this file. In the RTM, bind the requirement to a check, and after the run add the actual evidence.
 
 ## User stories and acceptance criteria
 
-**`v0.1` · Company and `taxId` · `T-0.1-01`, `T-0.1-02`**
+**[`v0.1`](../v0.1.md#v0-1) · Company and `taxId` · [`T-0.1-01`](../v0.1.md#t-0-1-01), [`T-0.1-02`](../v0.1.md#t-0-1-02)**
 
 As a CRM user, I want to add a Company with a unique `taxId`, so the directory does not grow duplicates.
 
