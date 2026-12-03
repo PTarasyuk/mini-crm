@@ -1,7 +1,7 @@
 import { Hono } from 'hono'
 import type { Context } from 'hono'
 import { z } from 'zod'
-import type { CompanyEnv } from '../directory/company-routes'
+import type { CompanyEnv } from '../directory/public-port'
 import { changeDealStage, createDeal, isDealFailure, listDeals } from './deal-service'
 
 type ErrorStatus = 400 | 404 | 409 | 422 | 503

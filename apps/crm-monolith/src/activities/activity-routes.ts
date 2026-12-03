@@ -1,7 +1,7 @@
 import { Hono } from 'hono'
 import type { Context } from 'hono'
 import { z } from 'zod'
-import type { CompanyEnv } from '../directory/company-routes'
+import type { CompanyEnv } from '../directory/public-port'
 import { completeActivity, createActivity, isActivityFailure, listActivities } from './activity-service'
 
 type ErrorStatus = 400 | 403 | 404 | 503
