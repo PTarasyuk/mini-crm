@@ -12,6 +12,10 @@ jobs:
           node-version-file: .node-version
       - uses: pnpm/action-setup@v4
       - run: pnpm install --frozen-lockfile
+      - run: >-
+          pnpm exec openapi-typescript contracts/http/openapi.json
+          -o packages/crm-contracts/src/http/openapi.ts
+      - run: git diff --exit-code -- packages/crm-contracts/src/http/openapi.ts
       - run: pnpm build
       - run: pnpm typecheck
       - run: pnpm test
