@@ -28,3 +28,8 @@ Negative: A repeated transition or a change to a closed amount returns 409.
 
 Result: Company 360 shows activities, open tasks and next-step compliance.
 Negative: The API rejects edits to SYSTEM audit entries with 403.
+
+## v0.5a
+
+Result: The monolith has explicit Directory, Deals and Activities ownership boundaries.
+Negative: A forbidden import fails the boundary check and moved use cases remain compatible.
