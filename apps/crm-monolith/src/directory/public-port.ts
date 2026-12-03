@@ -30,3 +30,5 @@ export async function lookupCompanyContact(
     : contact.companyId === companyId ? 'OWNED' : 'FOREIGN'
   return { company: company.status, contact: contactPresence }
 }
+
+export type { CompanyEnv } from './company-routes'

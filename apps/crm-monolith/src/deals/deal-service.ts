@@ -1,6 +1,6 @@
 import { and, eq } from 'drizzle-orm'
 import { drizzle } from 'drizzle-orm/d1'
-import { companiesNeedingNextStep } from '../activities/next-step'
+import { companiesNeedingNextStep } from '../activities/public-port'
 import { checkDealReferences } from './deal-references'
 import { isStageEdgeAllowed } from './deal-stage-policy'
 import { deals } from './schema'
