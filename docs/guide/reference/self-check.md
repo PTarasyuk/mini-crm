@@ -31,3 +31,9 @@ Write your own prediction first. Then compare it with the explanation and run th
 - **Prediction.** An open `TASK` without `dueAt` is a next action. A completed `TASK` with a date is not an open next action. An attempt to change `SYSTEM` returns `403`.
 - **Reason.** The invariant depends on the Activity type and state. The audit protection runs on the server route.
 - **Evidence.** In `T-0.4-02`, compare the indicator for both `TASK` cases. In `T-0.4-01`, check the `403` and the previous `SYSTEM` content after the request.
+
+## v0.5a · Module boundaries {#self-check-v0-5a}
+
+- **Prediction.** A direct import of the Directory schema ties Deals to Directory's internal tables and structure. A schema change can require a change in Deals.
+- **Reason.** The public port records the operations and results that are needed. Directory decides how to store its own data.
+- **Evidence.** In `T-0.5a-01`, compare an allowed port import with the refusal for a direct import. In `T-0.5a-02`, repeat the same HTTP scenario before and after the move and record the actual result in the pull request.

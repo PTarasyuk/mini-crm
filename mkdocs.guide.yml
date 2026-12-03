@@ -13,6 +13,7 @@ nav:
   - v0.2 Contacts and the primary contact: v0.2.md
   - v0.3 Deals and the pipeline: v0.3.md
   - v0.4 Timeline and the next action: v0.4.md
+  - v0.5a Split the modules inside the monolith: v0.5a.md
   - Reference:
       - Before the first task: reference/minimum.md
       - Self-check: reference/self-check.md
