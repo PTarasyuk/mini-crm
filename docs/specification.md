@@ -9,8 +9,7 @@
 - The screen shows loading, success, and error states.
 - The user can retry after a failed request.
 
-## Next version v0.1
+## v0.1
 
-- The user can create, list, and edit companies.
-- Company data persists after the Worker restarts.
-- A duplicate normalized tax ID returns HTTP 409.
+Result: A company is saved in D1 and survives reload and restart.
+Negative: Duplicate normalized tax IDs return 409. Bad input returns 400.
