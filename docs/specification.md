@@ -18,3 +18,8 @@ Negative: Duplicate normalized tax IDs return 409. Bad input returns 400.
 
 Result: The contact list supports one primary contact per company.
 Negative: A contact from another company cannot displace the existing primary.
+
+## v0.3
+
+Result: A deal follows allowed stages and the pipeline restores filters from its URL.
+Negative: A repeated transition or a change to a closed amount returns 409.
