@@ -1,0 +1,23 @@
+{
+  "name": "@crm/storybook",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "pnpm run storybook",
+    "storybook": "storybook dev -p 6006",
+    "build": "storybook build -o dist"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@storybook/react": "8.6.14",
+    "@storybook/react-vite": "8.6.14",
+    "@storybook/test": "8.6.14",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "storybook": "8.6.14",
+    "vite": "^6.4.6"
+  }
+}

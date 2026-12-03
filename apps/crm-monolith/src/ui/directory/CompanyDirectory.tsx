@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { CompanyError, loadCompanies, saveCompany } from './company-api'
 import type { Company, CompanyDraft } from './company-api'
+import { ContactsTable } from './ContactsTable'
 
 const emptyDraft: CompanyDraft = { name: '', taxId: '', city: '' }
 
@@ -13,6 +14,7 @@ export function CompanyDirectory() {
   const [saving, setSaving] = useState(false)
   const [conflict, setConflict] = useState(false)
   const [message, setMessage] = useState('')
+  const [selectedId, setSelectedId] = useState<string | null>(null)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -53,6 +55,8 @@ export function CompanyDirectory() {
     }
   }
 
+  const selected = companies.find(company => company.id === selectedId) ?? null
+
   return (
     <section aria-labelledby="companies-heading">
       <h2 id="companies-heading">Companies</h2>
@@ -61,10 +65,20 @@ export function CompanyDirectory() {
       <ul>
         {companies.map(company => (
           <li key={company.id}>
-            {company.name} <button disabled={saving} onClick={() => edit(company)}>Edit</button>
+            {company.name}{' '}
+            <button type="button" disabled={saving} onClick={() => edit(company)}>Edit</button>{' '}
+            <button type="button" onClick={() => setSelectedId(company.id)}>Show contacts</button>
           </li>
         ))}
       </ul>
+      {selected && (
+        <section aria-labelledby="company-details-heading">
+          <h3 id="company-details-heading">{selected.name}</h3>
+          <p>Tax ID: {selected.taxId ?? 'None'}</p>
+          <p>City: {selected.city ?? 'None'}</p>
+          <ContactsTable companyId={selected.id} />
+        </section>
+      )}
       <form onSubmit={submit}>
         <label htmlFor="company-name">Name</label>
         <input id="company-name" required value={draft.name}
