@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { CompanyError, loadCompanies, saveCompany } from './company-api'
 import type { Company, CompanyDraft } from './company-api'
+import { ActivityTimeline } from '../activities/ActivityTimeline'
 import { ContactsTable } from './ContactsTable'
 
 const emptyDraft: CompanyDraft = { name: '', taxId: '', city: '' }
@@ -77,6 +78,7 @@ export function CompanyDirectory() {
           <p>Tax ID: {selected.taxId ?? 'None'}</p>
           <p>City: {selected.city ?? 'None'}</p>
           <ContactsTable companyId={selected.id} />
+          <ActivityTimeline companyId={selected.id} />
         </section>
       )}
       <form onSubmit={submit}>
