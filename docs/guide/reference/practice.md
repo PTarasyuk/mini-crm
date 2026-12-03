@@ -1,0 +1,9 @@
+# Apply the idea to a new scenario {#new-scenario}
+
+1. **Core · level 3.** Company A and Company B each have two Contacts. The user moves from A to B while the request for A's contacts is still in flight. After the switch they mistakenly send a request with company B's ID and contact A's ID. State the expected HTTP result, the primary state in both companies, and what the screen shows after A's late response. Choose two checks that could refute the prediction.
+2. **Advanced · level 4.** A Company has 41 open deals and one deal in `WON`. The first batch of up to 20 deals finished successfully. The second batch failed before commit. The same `eventId` arrives again. Predict how many deals stay open after the failure, the recovery steps, and the condition for `ack`. Name one piece of evidence for Deals and a separate piece of evidence for the audit.
+
+## How to check the answers {#new-scenario-answers}
+
+1. **Core.** Expect `404`. The primary contacts of both companies stay as they were, and the screen shows B's contacts. The server checks that the contact belongs to the company, and the cache key binds the late response to A. For evidence, combine the API and D1 check from `T-0.2-02` with a controlled response delay in the `T-0.2-03` scenario. Mixed data on the screen, or a change to either primary, refutes the prediction.
+2. **Advanced.** After the second batch rolls back, 21 deals remain open. A repeat with the same ID covers the remaining open deals within the current batch size. The `WON` deal keeps its state. Deals marks the event as handled and acknowledges delivery after the cascade finishes. For evidence, compare the final deal state and the absence of repeated transitions with `T-0.7-03`. In `T-0.7-04`, separately check the audit for that original `eventId`. One piece of evidence checks batch progress. The other checks that the audit row is unique.
