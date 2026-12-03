@@ -1,0 +1,7 @@
+---
+description: Mini-CRM repository rules
+alwaysApply: true
+---
+
+Read AGENTS.md and the active feature specification before proposing changes.
+List the files and tests for the current task.
