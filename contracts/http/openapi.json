@@ -962,7 +962,8 @@
           "companyId",
           "contactId",
           "version",
-          "updatedAt"
+          "updatedAt",
+          "needsNextStep"
         ],
         "properties": {
           "id": {
@@ -1028,6 +1029,10 @@
           "updatedAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "needsNextStep": {
+            "type": "boolean",
+            "description": "True when the deal company has at least one unfinished TASK."
           }
         }
       },

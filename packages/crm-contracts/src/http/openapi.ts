@@ -215,6 +215,8 @@ export interface components {
             version: number;
             /** Format: date-time */
             updatedAt: string;
+            /** @description True when the deal company has at least one unfinished TASK. */
+            needsNextStep: boolean;
         };
         CreateDeal: {
             title: string;
