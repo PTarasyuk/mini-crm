@@ -23,3 +23,8 @@ Negative: A contact from another company cannot displace the existing primary.
 
 Result: A deal follows allowed stages and the pipeline restores filters from its URL.
 Negative: A repeated transition or a change to a closed amount returns 409.
+
+## v0.4
+
+Result: Company 360 shows activities, open tasks and next-step compliance.
+Negative: The API rejects edits to SYSTEM audit entries with 403.

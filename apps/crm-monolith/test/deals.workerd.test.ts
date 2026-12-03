@@ -1,9 +1,11 @@
 import { env, exports } from 'cloudflare:workers'
 import { expect, it } from 'vitest'
+import { companiesNeedingNextStep } from '../src/activities/next-step'
 import { createDealRoutes } from '../src/deals/deal-routes'
 
 const companies = 'http://example.com/api/directory/companies'
 const deals = 'http://example.com/api/deals'
+const activities = 'http://example.com/api/activities'
 const { DB } = env as typeof env & { DB: D1Database }
 
 type Deal = {
@@ -19,6 +21,7 @@ type Deal = {
   contactId: string | null
   version: number
   updatedAt: string
+  needsNextStep: boolean
 }
 
 type StoredDeal = {
@@ -86,6 +89,7 @@ it('advances a deal through the allowed stages and keeps WON terminal', async ()
     contactId: null,
     version: 1,
     updatedAt: expect.any(String),
+    needsNextStep: false,
   })
   const listed = await send('GET', deals)
   expect(listed.status).toBe(200)
@@ -275,5 +279,83 @@ it('returns the contract envelope when D1 is unavailable', async () => {
     code: 'STORE_UNAVAILABLE',
     message: 'Deal data is unavailable',
     correlationId: expect.any(String),
+  })
+})
+
+it('returns no next-step companies without querying when the id set is empty', async () => {
+  const unavailable = {
+    prepare() {
+      throw new Error('Activity query should not run')
+    },
+  } as unknown as D1Database
+  await expect(companiesNeedingNextStep(unavailable, [])).resolves.toEqual(new Set())
+})
+
+it('sets needsNextStep from an unfinished task and ignores other activity types', async () => {
+  const open = await createCompany('Next Open')
+  const quiet = await createCompany('Next Quiet')
+  expect((await send('POST', activities, {
+    companyId: open.id, type: 'NOTE', body: 'note',
+  })).status).toBe(201)
+  expect((await send('POST', activities, {
+    companyId: open.id, type: 'CALL', body: 'call',
+  })).status).toBe(201)
+  expect((await send('POST', activities, {
+    companyId: open.id,
+    type: 'TASK',
+    body: 'overdue',
+    dueAt: '2020-01-01T00:00:00.000Z',
+  })).status).toBe(201)
+  expect((await send('POST', activities, {
+    companyId: open.id, type: 'TASK', body: 'undated',
+  })).status).toBe(201)
+  const finished = await send('POST', activities, {
+    companyId: open.id,
+    type: 'TASK',
+    body: 'done',
+    dueAt: '2026-12-04T00:00:00.000Z',
+  })
+  expect(finished.status).toBe(201)
+  const finishedId = (await finished.json() as { id: string }).id
+  expect((await send('POST', `${activities}/${finishedId}/complete`)).status).toBe(200)
+
+  const systemId = crypto.randomUUID()
+  const createdAt = '2026-01-01T00:00:00.000Z'
+  await DB.prepare(
+    `INSERT INTO activities
+      (id, company_id, deal_id, type, body, is_completed, due_at, created_at)
+     VALUES (?, ?, NULL, 'SYSTEM', 'audit', 0, NULL, ?)`,
+  ).bind(systemId, quiet.id, createdAt).run()
+  const quietTask = await send('POST', activities, {
+    companyId: quiet.id, type: 'TASK', body: 'closed',
+  })
+  expect(quietTask.status).toBe(201)
+  const quietTaskId = (await quietTask.json() as { id: string }).id
+  expect((await send('POST', `${activities}/${quietTaskId}/complete`)).status).toBe(200)
+  const denied = await send('POST', `${activities}/${systemId}/complete`)
+  expect(denied.status).toBe(403)
+
+  const openDeal = await createDeal(open.id)
+  const quietDeal = await createDeal(quiet.id)
+  expect(openDeal.status).toBe(201)
+  expect(quietDeal.status).toBe(201)
+  const listed = await send('GET', deals)
+  expect(listed.status).toBe(200)
+  const rows = await listed.json() as Deal[]
+  expect(rows.find(row => row.companyId === open.id)?.needsNextStep).toBe(true)
+  expect(rows.find(row => row.companyId === quiet.id)?.needsNextStep).toBe(false)
+  const stored = await DB.prepare(
+    'SELECT type, body, is_completed, created_at FROM activities WHERE id = ?',
+  ).bind(systemId).first<{
+    type: string
+    body: string
+    is_completed: number
+    created_at: string
+  }>()
+  expect(stored).toEqual({
+    type: 'SYSTEM',
+    body: 'audit',
+    is_completed: 0,
+    created_at: createdAt,
   })
 })

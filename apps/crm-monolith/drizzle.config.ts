@@ -5,6 +5,7 @@ export default defineConfig({
   schema: [
     './src/directory/schema.ts',
     './src/deals/schema.ts',
+    './src/activities/schema.ts',
   ],
   out: './migrations',
 })

@@ -1,11 +1,13 @@
 import { and, eq } from 'drizzle-orm'
 import { drizzle } from 'drizzle-orm/d1'
+import { companiesNeedingNextStep } from '../activities/next-step'
 import { checkDealReferences } from './deal-references'
 import { isStageEdgeAllowed } from './deal-stage-policy'
 import { deals } from './schema'
 
 type DealStage = (typeof deals.$inferSelect)['stage']
 export type DealRecord = typeof deals.$inferSelect
+export type DealResponse = DealRecord & { needsNextStep: boolean }
 
 export type CreateDealInput = {
   title: string
@@ -35,18 +37,24 @@ function failure(
   return { status, code, message }
 }
 
-export function isDealFailure(result: DealRecord | DealFailure): result is DealFailure {
+export function isDealFailure(result: DealResponse | DealFailure): result is DealFailure {
   return 'code' in result
 }
 
+async function withNextStep(db: D1Database, rows: DealRecord[]): Promise<DealResponse[]> {
+  const needing = await companiesNeedingNextStep(db, rows.map(row => row.companyId))
+  return rows.map(row => ({ ...row, needsNextStep: needing.has(row.companyId) }))
+}
+
 export async function listDeals(db: D1Database) {
-  return drizzle(db).select().from(deals).orderBy(deals.updatedAt, deals.id)
+  const rows = await drizzle(db).select().from(deals).orderBy(deals.updatedAt, deals.id)
+  return withNextStep(db, rows)
 }
 
 export async function createDeal(
   db: D1Database,
   input: CreateDealInput,
-): Promise<DealRecord | DealFailure> {
+): Promise<DealResponse | DealFailure> {
   const contactId = input.contactId ?? null
   const reference = await checkDealReferences(db, input.companyId, contactId)
   if (!reference.ok) return reference
@@ -60,14 +68,16 @@ export async function createDeal(
     updatedAt: new Date().toISOString(),
   }).returning()
   if (!deal) throw new Error('Deal insert returned no row')
-  return deal
+  const [response] = await withNextStep(db, [deal])
+  if (!response) throw new Error('Deal insert returned no row')
+  return response
 }
 
 export async function changeDealStage(
   db: D1Database,
   id: string,
   input: ChangeStageInput,
-): Promise<DealRecord | DealFailure> {
+): Promise<DealResponse | DealFailure> {
   const database = drizzle(db)
   const [current] = await database.select().from(deals).where(eq(deals.id, id))
   if (!current) return failure(404, 'NOT_FOUND', 'Deal not found')
@@ -99,5 +109,7 @@ export async function changeDealStage(
     eq(deals.version, current.version),
   )).returning()
   if (!updated) return failure(409, 'STAGE_CONFLICT', 'Deal was changed by another request')
-  return updated
+  const [response] = await withNextStep(db, [updated])
+  if (!response) throw new Error('Deal update returned no row')
+  return response
 }

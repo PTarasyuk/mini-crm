@@ -24,6 +24,7 @@ function createdDeal(title: string, amount: number): Deal {
     contactId: null,
     version: 1,
     updatedAt: '2026-12-04T00:00:00.000Z',
+    needsNextStep: false,
   }
 }
 
