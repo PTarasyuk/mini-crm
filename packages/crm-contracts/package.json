@@ -1,0 +1,12 @@
+{
+  "name": "@crm/contracts",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./http/openapi": "./src/http/openapi.ts",
+    "./http/client": "./src/http/client.ts"
+  },
+  "dependencies": {
+    "openapi-fetch": "^0.17.0"
+  }
+}
