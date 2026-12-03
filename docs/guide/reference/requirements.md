@@ -38,7 +38,7 @@ As a CRM user, I want to move a Deal only to an allowed state, so the pipeline s
 - A repeated or forbidden transition returns `409`. `WON` stays a terminal state.
 - Creating a Deal with an invalid Company reference returns `422`.
 
-**`v0.4` · Activity and Timeline · `T-0.4-01`–`T-0.4-03`**
+**[`v0.4`](../v0.4.md#v0-4) · Activity and Timeline · [`T-0.4-01`](../v0.4.md#t-0-4-01)–[`T-0.4-03`](../v0.4.md#t-0-4-03)**
 
 As a CRM user, I want to see Activity history and complete a `TASK`, so I know which action a Company still needs.
 

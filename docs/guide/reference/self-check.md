@@ -25,3 +25,9 @@ Write your own prediction first. Then compare it with the explanation and run th
 - **Prediction.** The graph rule rejects `WON → QUALIFICATION`. Of two identical concurrent transitions from the same starting state, only one write changes the deal, and a repeat or a conflict returns `409`.
 - **Reason.** A pure function can check a pair of states without D1. The concurrent write also depends on a conditional operation on the current row.
 - **Evidence.** In `T-0.3-02`, run the forbidden-pair test and the Worker check. For the race, compare the responses and the final `stage` and `version`. Check that the version increased once.
+
+## v0.4 · Next action and immutable audit {#self-check-v0-4}
+
+- **Prediction.** An open `TASK` without `dueAt` is a next action. A completed `TASK` with a date is not an open next action. An attempt to change `SYSTEM` returns `403`.
+- **Reason.** The invariant depends on the Activity type and state. The audit protection runs on the server route.
+- **Evidence.** In `T-0.4-02`, compare the indicator for both `TASK` cases. In `T-0.4-01`, check the `403` and the previous `SYSTEM` content after the request.
