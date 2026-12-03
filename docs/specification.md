@@ -13,3 +13,8 @@
 
 Result: A company is saved in D1 and survives reload and restart.
 Negative: Duplicate normalized tax IDs return 409. Bad input returns 400.
+
+## v0.2
+
+Result: The contact list supports one primary contact per company.
+Negative: A contact from another company cannot displace the existing primary.
