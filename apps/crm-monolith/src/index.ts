@@ -1,8 +1,10 @@
 import { Hono } from 'hono'
 import { createCompanyRoutes } from './directory/company-routes'
+import { createContactRoutes } from './directory/contact-routes'
 import type { CompanyEnv } from './directory/company-routes'
 
 const app = new Hono<CompanyEnv>()
 app.get('/api/health/live', c => c.json({ ok: true }))
 app.route('/api/directory/companies', createCompanyRoutes())
+app.route('/api/directory/companies/:companyId/contacts', createContactRoutes())
 export default app
