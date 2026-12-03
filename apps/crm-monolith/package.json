@@ -9,6 +9,7 @@
     "build": "vite build"
   },
   "dependencies": {
+    "@tanstack/react-query": "^5.108.4",
     "drizzle-orm": "^0.45.4",
     "hono": "^4.13.23",
     "react": "^19.3.1",
