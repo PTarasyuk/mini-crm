@@ -2,9 +2,17 @@
   "name": "crm-monolith",
   "main": "src/index.ts",
   "compatibility_date": "2026-11-01",
-  "d1_databases": [{
-    "binding": "DB",
-    "database_name": "crm-local",
-    "database_id": "5649b01b-6e56-4769-88ce-f37e879d821b"
-  }]
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "crm-local",
+      "database_id": "5649b01b-6e56-4769-88ce-f37e879d821b"
+    }
+  ],
+  "assets": {
+    "directory": "./dist",
+    "run_worker_first": [
+      "/api/*"
+    ]
+  }
 }
