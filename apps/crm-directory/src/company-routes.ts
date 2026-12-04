@@ -5,6 +5,7 @@ import { z } from 'zod'
 import { createCompanyInput, updateCompanyInput } from './company-input'
 import { listCompanies } from './public-port'
 import { createCompany, isTaxIdConflict, updateCompany } from './company-service'
+import { archiveCompany } from './outbox/store'
 
 export type CompanyEnv = {
   Bindings: {
@@ -71,6 +72,24 @@ export function createCompanyRoutes() {
       return c.json(company, 200)
     } catch (error) {
       if (isTaxIdConflict(error)) return problem(c, 409, 'DUPLICATE_TAX_ID', 'Tax ID already exists')
+      return problem(c, 503, 'STORE_UNAVAILABLE', 'Company data is unavailable')
+    }
+  })
+  routes.post('/:companyId/archive', async c => {
+    const companyId = z.uuid().safeParse(c.req.param('companyId'))
+    if (!companyId.success) {
+      return problem(c, 400, 'INVALID_INPUT', 'Invalid company ID',
+        { companyId: ['Expected a UUID'] })
+    }
+    try {
+      const result = await archiveCompany(
+        c.env.DB,
+        companyId.data,
+        readCorrelationId(c.req.header('x-correlation-id')),
+      )
+      if (result.httpStatus === 404) return problem(c, 404, 'NOT_FOUND', 'Company not found')
+      return c.json(result.body, result.httpStatus)
+    } catch {
       return problem(c, 503, 'STORE_UNAVAILABLE', 'Company data is unavailable')
     }
   })

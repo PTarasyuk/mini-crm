@@ -38,6 +38,24 @@ export interface paths {
         patch: operations["updateCompany"];
         trace?: never;
     };
+    "/api/directory/companies/{companyId}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                companyId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["archiveCompany"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/directory/companies/{companyId}/contacts": {
         parameters: {
             query?: never;
@@ -160,6 +178,17 @@ export interface components {
             createdAt: string;
             /** Format: date-time */
             updatedAt: string;
+        };
+        ArchiveResult: {
+            /** Format: uuid */
+            companyId: string;
+            /** @enum {unknown} */
+            status: "ARCHIVED";
+            version: number;
+            /** Format: uuid */
+            eventId: string;
+            /** @enum {unknown} */
+            delivery: "PENDING";
         };
         Contact: {
             /** Format: uuid */
@@ -399,6 +428,55 @@ export interface operations {
             };
             /** @description Duplicate tax ID */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Company storage unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    archiveCompany: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                companyId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Archive already recorded */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ArchiveResult"];
+                };
+            };
+            /** @description Archive accepted */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ArchiveResult"];
+                };
+            };
+            /** @description Company not found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
