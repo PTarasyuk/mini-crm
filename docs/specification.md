@@ -38,3 +38,8 @@ Negative: A forbidden import fails the boundary check and moved use cases remain
 
 Result: Invited users sign in and can perform only role-allowed operations.
 Negative: Revoked sessions fail, and the final active Admin cannot be removed.
+
+## v0.6
+
+Result: Gateway routes to three private domain Workers and owns a separate Identity D1.
+Negative: A failed dependency changes readiness without making unaffected panels unusable.
