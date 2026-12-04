@@ -1,3 +1,4 @@
+import type { ResolveEntitiesQuery, ResolveEntitiesResult } from '@crm/contracts/rpc'
 import type { AuthEnv } from './auth/auth'
 import type { CompanyContactLookup } from '../../crm-deals/src/deal-references'
 import type {
@@ -9,7 +10,8 @@ import type {
 
 export type DirectoryBinding = {
   dispatch(request: Request): Promise<Response>
-  lookupCompanyContact(companyId: string, contactId: string | null): Promise<CompanyContactLookup>
+  resolveEntities(query: ResolveEntitiesQuery): Promise<ResolveEntitiesResult>
+  ping(correlationId: string): Promise<{ ok: true }>
 }
 
 export type DealsBinding = {
@@ -21,11 +23,13 @@ export type DealsBinding = {
     input: ChangeStageInput,
     lookup: CompanyContactLookup,
   ): Promise<DealRecord | DealFailure>
+  ping(correlationId: string): Promise<{ ok: true }>
 }
 
 export type ActivitiesBinding = {
   dispatch(request: Request): Promise<Response>
-  companiesNeedingNextStep(companyIds: string[]): Promise<string[]>
+  getCompaniesWithoutNextStep(companyIds: readonly string[], correlationId: string): Promise<string[]>
+  ping(correlationId: string): Promise<{ ok: true }>
 }
 
 export type GatewayAppEnv = {
@@ -36,5 +40,6 @@ export type GatewayAppEnv = {
   }
   Variables: {
     actorId: string
+    correlationId: string
   }
 }

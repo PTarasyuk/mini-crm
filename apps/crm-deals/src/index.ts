@@ -1,37 +1,6 @@
-import { WorkerEntrypoint } from 'cloudflare:workers'
-import {
-  changeDealStageRecord,
-  createDealRecord,
-  getDealRecord,
-  listDealRecords,
-  type ChangeStageInput,
-  type CreateDealInput,
-  type DealFailure,
-  type DealRecord,
-} from './deal-service'
-import type { CompanyContactLookup } from './deal-references'
+import { DealsRpc } from './rpc'
 
-export class DealsRpc extends WorkerEntrypoint<Env> {
-  async listRecords(): Promise<DealRecord[]> {
-    return listDealRecords(this.env.DB)
-  }
-
-  async getRecord(id: string): Promise<DealRecord | null> {
-    return getDealRecord(this.env.DB, id)
-  }
-
-  async createRecord(input: CreateDealInput): Promise<DealRecord> {
-    return createDealRecord(this.env.DB, input)
-  }
-
-  async changeStage(
-    id: string,
-    input: ChangeStageInput,
-    lookup: CompanyContactLookup,
-  ): Promise<DealRecord | DealFailure> {
-    return changeDealStageRecord(this.env.DB, id, input, lookup)
-  }
-}
+export { DealsRpc }
 
 export default {
   fetch() {

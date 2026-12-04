@@ -29,6 +29,9 @@ importers:
 
   apps/crm-activities:
     dependencies:
+      '@crm/contracts':
+        specifier: workspace:*
+        version: link:../../packages/crm-contracts
       drizzle-orm:
         specifier: ^0.45.4
         version: 0.45.4(kysely@0.29.9)
@@ -60,6 +63,9 @@ importers:
 
   apps/crm-deals:
     dependencies:
+      '@crm/contracts':
+        specifier: workspace:*
+        version: link:../../packages/crm-contracts
       drizzle-orm:
         specifier: ^0.45.4
         version: 0.45.4(kysely@0.29.9)
@@ -91,6 +97,9 @@ importers:
 
   apps/crm-directory:
     dependencies:
+      '@crm/contracts':
+        specifier: workspace:*
+        version: link:../../packages/crm-contracts
       drizzle-orm:
         specifier: ^0.45.4
         version: 0.45.4(kysely@0.29.9)
