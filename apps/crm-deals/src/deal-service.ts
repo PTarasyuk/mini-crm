@@ -1,4 +1,4 @@
-import { and, eq } from 'drizzle-orm'
+import { eq } from 'drizzle-orm'
 import { drizzle } from 'drizzle-orm/d1'
 import { referenceFromLookup, type CompanyContactLookup } from './deal-references'
 import { isStageEdgeAllowed } from './deal-stage-policy'
@@ -51,16 +51,32 @@ export async function getDealRecord(db: D1Database, id: string): Promise<DealRec
 export async function createDealRecord(
   db: D1Database,
   input: CreateDealInput,
-): Promise<DealRecord> {
-  const [deal] = await drizzle(db).insert(deals).values({
-    id: crypto.randomUUID(),
-    title: input.title,
-    amount: input.amount,
-    currency: input.currency?.toUpperCase() ?? 'USD',
-    companyId: input.companyId,
-    contactId: input.contactId ?? null,
-    updatedAt: new Date().toISOString(),
-  }).returning()
+): Promise<DealRecord | DealFailure> {
+  const id = crypto.randomUUID()
+  const updatedAt = new Date().toISOString()
+  const inserted = await db.prepare(
+    `insert into deals (
+       id, title, amount, currency, stage, company_id, contact_id, version, updated_at
+     )
+     select ?, ?, ?, ?, 'NEW', ?, ?, 1, ?
+     where not exists (
+       select 1 from company_projection
+       where company_id = ? and status = 'ARCHIVED'
+     )`,
+  ).bind(
+    id,
+    input.title,
+    input.amount,
+    input.currency?.toUpperCase() ?? 'USD',
+    input.companyId,
+    input.contactId ?? null,
+    updatedAt,
+    input.companyId,
+  ).run()
+  if (inserted.meta.changes !== 1) {
+    return failure(422, 'INVALID_REFERENCE', 'Company is archived')
+  }
+  const deal = await getDealRecord(db, id)
   if (!deal) throw new Error('Deal insert returned no row')
   return deal
 }
@@ -91,16 +107,29 @@ export async function changeDealStageRecord(
   }
   const reference = referenceFromLookup(lookup)
   if (!reference.ok) return reference
-  const [updated] = await database.update(deals).set({
-    stage: input.stage,
-    amount,
-    closeReason: input.stage === 'LOST' ? (reason || null) : current.stage === 'LOST' ? null : current.closeReason,
-    version: current.version + 1,
-    updatedAt: new Date().toISOString(),
-  }).where(and(
-    eq(deals.id, id),
-    eq(deals.version, current.version),
-  )).returning()
-  if (!updated) return failure(409, 'STAGE_CONFLICT', 'Deal was changed by another request')
-  return updated
+  const reopening = current.stage === 'LOST' && input.stage === 'QUALIFICATION'
+  const closeReason = input.stage === 'LOST' ? (reason || null) : current.stage === 'LOST' ? null : current.closeReason
+  const updatedAt = new Date().toISOString()
+  const updated = await db.prepare(
+    `update deals
+     set stage = ?, amount = ?, close_reason = ?, version = version + 1, updated_at = ?
+     where id = ? and version = ?
+     ${reopening ? `and not exists (
+       select 1 from company_projection
+       where company_id = deals.company_id and status = 'ARCHIVED'
+     )` : ''}`,
+  ).bind(input.stage, amount, closeReason, updatedAt, id, current.version).run()
+  if (updated.meta.changes !== 1) {
+    if (reopening) {
+      const archived = await db.prepare(
+        `select 1 as found from company_projection
+         where company_id = ? and status = 'ARCHIVED'`,
+      ).bind(current.companyId).first()
+      if (archived) return failure(422, 'INVALID_REFERENCE', 'Company is archived')
+    }
+    return failure(409, 'STAGE_CONFLICT', 'Deal was changed by another request')
+  }
+  const [deal] = await database.select().from(deals).where(eq(deals.id, id))
+  if (!deal) throw new Error('Deal update returned no row')
+  return deal
 }

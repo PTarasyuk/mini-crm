@@ -4,7 +4,7 @@ import { Hono } from 'hono'
 import { expect, it } from 'vitest'
 import { updateCompanyInput } from '../src/company-input'
 import { createCompanyRoutes, type CompanyEnv } from '../src/company-routes'
-import { archiveCompany, type ArchiveBody } from '../src/outbox/store'
+import { archiveCompany, publishArchive, type ArchiveBody } from '../src/outbox/store'
 
 const correlationId = '11111111-1111-4111-8111-111111111111'
 const createdAt = '2026-01-01T00:00:00.000Z'
@@ -38,6 +38,20 @@ async function counts(companyId: string) {
   ).bind(companyId).first<{ count: number }>()
   return { events: Number(events?.count ?? 0), deliveries: Number(deliveries?.count ?? 0) }
 }
+
+it('publishes the first archive and keeps the response when sending fails', async () => {
+  const sent: unknown[] = []
+  const event = { eventId: 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb9' }
+  await publishArchive({
+    deals: { async send(body) { sent.push(body) } },
+    activities: { async send(body) { sent.push(body) } },
+  }, event)
+  expect(sent).toEqual([event, event])
+  await expect(publishArchive({
+    deals: { async send() { throw new Error('queue unavailable') } },
+    activities: { async send(body) { sent.push(body) } },
+  }, event)).resolves.toBeUndefined()
+})
 
 it('rejects status on an ordinary company patch', () => {
   expect(updateCompanyInput.safeParse({ status: 'ARCHIVED' }).success).toBe(false)

@@ -10,4 +10,5 @@ export const activities = sqliteTable('activities', {
     .notNull().default(false),
   dueAt: text('due_at'),
   createdAt: text('created_at').notNull(),
+  eventId: text('event_id').unique(),
 })

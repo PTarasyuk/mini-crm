@@ -74,7 +74,9 @@ export function createDealRoutes() {
       const contactId = input.data.contactId ?? null
       const reference = await resolveReference(c, input.data.companyId, contactId)
       if (!reference.ok) return problem(c, reference.status, reference.code, reference.message)
-      const [deal] = await withNextStep(c, [await c.env.DEALS_RPC.createRecord(input.data)])
+      const created = await c.env.DEALS_RPC.createRecord(input.data)
+      if (isDealFailure(created)) return problem(c, created.status, created.code, created.message)
+      const [deal] = await withNextStep(c, [created])
       if (!deal) throw new Error('Deal insert returned no row')
       return c.json(deal, 201)
     } catch {

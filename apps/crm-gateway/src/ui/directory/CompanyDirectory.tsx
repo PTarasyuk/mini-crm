@@ -83,7 +83,7 @@ export function CompanyDirectory() {
           <p>Tax ID: {selected.taxId ?? 'None'}</p>
           <p>City: {selected.city ?? 'None'}</p>
           <ContactsTable companyId={selected.id} />
-          <ActivityTimeline companyId={selected.id} />
+          <ActivityTimeline companyId={selected.id} companyStatus={selected.status} />
         </section>
       )}
       <form onSubmit={submit}>
