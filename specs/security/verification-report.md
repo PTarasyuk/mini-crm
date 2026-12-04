@@ -1,6 +1,6 @@
 # Auth Runtime Verification
 
-Checked revision: 41d0078620524577430f1a80c63825faad6a36bd
+Checked revision: 8661c7ed666e7fa41c832245033f26f451ebc20d
 Installed versions: better-auth@1.7.29, auth@1.7.29, drizzle-orm@0.45.4, hono@4.13.23, wrangler@4.170.0, tsx@^4.23.15. `pnpm --dir apps/crm-monolith exec auth --version` printed 1.7.29.
 Runtime: local workerd and local Worker at http://localhost:8787/. Protected preview was not run.
 Typecheck: Passed. `pnpm typecheck` completed for @crm/monolith.
@@ -11,4 +11,5 @@ Invitation, logout, expiry, revocation and deactivation: `pnpm test` auth worker
 Session and cookie behavior: The local sign-in `Set-Cookie` included HttpOnly and SameSite. It did not include Secure on http://localhost:8787/. The cookie value was not stored.
 Evidence: `pnpm typecheck` passed. `pnpm test` passed 28 tests. Local sign-in 200, role admin, sign-out 200, no active session afterward.
 Role checks: `pnpm test` covers a missing session (`401`), a Viewer company write (`403`, stored companies unchanged), a Manager company create (`201`), `SYSTEM` writes for Manager and Admin (`403`), a revoked session (`401`), and unavailable Identity (`503`). Two concurrent Admin self-demotions returned `200` and `409`. D1 kept one of those Admins active and one `auth-audit` row for the successful change. Deactivating the last active Admin returned `409` and left that account active.
-Remaining findings: The session UI is not part of the role-check commit.
+Session UI: At http://localhost:8787/, signed-out state showed `Sign in is required.` Viewer write showed `You do not have permission for this action.` Admin created Role Gate. An off-origin return target stayed on localhost. After session deletion, the next company command returned 401. Private directory, deals, and activities query data cleared on session change. The v0.5b tag is not part of this stage.
+Remaining findings: None for M-0.5b-02. The release tag remains a later step.
