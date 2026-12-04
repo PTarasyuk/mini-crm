@@ -43,3 +43,9 @@ Write your own prediction first. Then compare it with the explanation and run th
 - **Prediction.** A Viewer with a valid session can try to send a command directly, even when the UI has no button. The server returns `403`. After the session is revoked, a protected request returns `401`. After two concurrent changes, at least one active Admin remains.
 - **Reason.** The server checks identity and permission separately for every command. An atomic condition during the write protects the last Admin.
 - **Evidence.** In `T-0.5b-03`, run a protected write as Viewer directly and check that the data keeps its state. Separately check the concurrent Admin changes. In `T-0.5b-02`, repeat the request with a revoked session.
+
+## v0.6 · Batch RPC and readiness {#self-check-v0-6}
+
+- **Prediction.** An RPC call for every deal increases the number of calls together with the page size. When a required database fails, Gateway can still be alive, while readiness reports that it is not ready.
+- **Reason.** A batch removes duplicate IDs and splits the rest by the parameter limit. Liveness answers for Gateway itself, and readiness checks its dependencies.
+- **Evidence.** In `T-0.6-03`, check an empty batch, duplicates, and a batch that exceeds one batch's limit. In `T-0.6-04`, compare `/api/health/live` and `/api/health/ready` when a dependency fails.
