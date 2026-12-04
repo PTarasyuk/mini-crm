@@ -2,6 +2,7 @@ import { env, exports } from 'cloudflare:workers'
 import { expect, it } from 'vitest'
 import { companiesNeedingNextStep } from '../src/activities/next-step'
 import { createDealRoutes } from '../src/deals/deal-routes'
+import { adminCookie } from './admin-session'
 
 const companies = 'http://example.com/api/directory/companies'
 const deals = 'http://example.com/api/deals'
@@ -30,10 +31,14 @@ type StoredDeal = {
   amount: number
 }
 
-function send(method: string, path: string, data?: unknown) {
+async function send(method: string, path: string, data?: unknown) {
   return exports.default.fetch(path, {
     method,
-    headers: { 'content-type': 'application/json' },
+    headers: {
+      'content-type': 'application/json',
+      origin: 'http://example.com',
+      cookie: await adminCookie(),
+    },
     body: data === undefined ? undefined : JSON.stringify(data),
   })
 }

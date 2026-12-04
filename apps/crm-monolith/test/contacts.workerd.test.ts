@@ -3,6 +3,7 @@ import { Hono } from 'hono'
 import { expect, it } from 'vitest'
 import { createContactRoutes } from '../src/directory/contact-routes'
 import type { CompanyEnv } from '../src/directory/company-routes'
+import { adminCookie } from './admin-session'
 
 const companies = 'http://example.com/api/directory/companies'
 const { DB } = env as typeof env & { DB: D1Database }
@@ -17,10 +18,14 @@ type Contact = {
   isPrimary: boolean
 }
 
-function send(method: string, path: string, data?: unknown) {
+async function send(method: string, path: string, data?: unknown) {
   return exports.default.fetch(path, {
     method,
-    headers: { 'content-type': 'application/json' },
+    headers: {
+      'content-type': 'application/json',
+      origin: 'http://example.com',
+      cookie: await adminCookie(),
+    },
     body: data === undefined ? undefined : JSON.stringify(data),
   })
 }

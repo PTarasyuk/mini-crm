@@ -16,7 +16,7 @@ Protect the last active Admin in the same database write.
 A user cannot mutate SYSTEM audit entries.
 Operator-only procedures have a separate authorization boundary.
 
-Invite, role changes, account deactivation, and company archive are not routes in the current OpenAPI document. `GET /api/health/live` stays outside this matrix.
+Invite, role changes, and account deactivation are Admin-only server commands. They are not routes in the current OpenAPI document. Company archive is not a route yet. `GET /api/health/live` stays outside this matrix.
 
 | Route | Viewer | Manager | Admin |
 | --- | --- | --- | --- |
@@ -34,4 +34,6 @@ Invite, role changes, account deactivation, and company archive are not routes i
 | POST /api/activities/{activityId}/complete for a TASK | Deny | Allow | Allow |
 | Create or complete a SYSTEM activity | Deny | Deny | Deny |
 
-The observed `403` for a client `SYSTEM` write is an API boundary check. Role `401` and `403` responses are not implemented yet.
+The observed `403` for a client `SYSTEM` write is an API boundary check. Every role, including Admin, is denied.
+
+A missing or invalid session, including a revoked session or a banned account, returns `401`. A valid session without the permission returns `403`. Removing or deactivating the last active Admin returns `409`. An unavailable Identity store returns `503`. The last-Admin check is the conditional write itself, so two concurrent demotions still leave one active Admin.
