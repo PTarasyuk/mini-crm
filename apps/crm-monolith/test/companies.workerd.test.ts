@@ -1,14 +1,20 @@
 import { env, exports } from 'cloudflare:workers'
 import { expect, it } from 'vitest'
 import { createCompanyRoutes } from '../src/directory/company-routes'
+import { adminCookie } from './admin-session'
 
 const base = 'http://example.com/api/directory/companies'
+const origin = 'http://example.com'
 const { DB } = env as typeof env & { DB: D1Database }
 
-function send(method: string, data: unknown, path = base) {
+async function send(method: string, data: unknown, path = base) {
   return exports.default.fetch(path, {
     method,
-    headers: { 'content-type': 'application/json' },
+    headers: {
+      'content-type': 'application/json',
+      origin,
+      cookie: await adminCookie(),
+    },
     body: JSON.stringify(data),
   })
 }
@@ -21,7 +27,9 @@ it('creates, updates, and lists a company', async () => {
   const updated = await send('PATCH', { name: 'Demo East' }, base + '/' + company.id)
   expect(updated.status).toBe(200)
   expect(await updated.json()).toMatchObject({ name: 'Demo East', version: 2 })
-  const listed = await exports.default.fetch(base)
+  const listed = await exports.default.fetch(base, {
+    headers: { origin, cookie: await adminCookie() },
+  })
   expect(await listed.json()).toEqual(expect.arrayContaining([
     expect.objectContaining({ id: company.id, name: 'Demo East' }),
   ]))

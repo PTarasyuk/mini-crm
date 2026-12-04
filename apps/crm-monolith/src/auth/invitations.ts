@@ -1,4 +1,5 @@
 import { createWorkerAuth, type AuthEnv } from './auth'
+import { deactivateAccount } from './users-admin'
 
 export type Invitation = {
   name: string
@@ -19,8 +20,5 @@ export async function inviteUser(env: AuthEnv, invitation: Invitation) {
 }
 
 export async function deactivateUser(env: AuthEnv, userId: string) {
-  await env.DB.batch([
-    env.DB.prepare('UPDATE "user" SET banned = 1 WHERE id = ?').bind(userId),
-    env.DB.prepare('DELETE FROM "session" WHERE user_id = ?').bind(userId),
-  ])
+  await deactivateAccount(env, userId, userId)
 }

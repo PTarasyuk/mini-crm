@@ -1,5 +1,6 @@
 import { env, exports } from 'cloudflare:workers'
 import { expect, it } from 'vitest'
+import { adminCookie } from './admin-session'
 
 const companies = 'http://example.com/api/directory/companies'
 const activities = 'http://example.com/api/activities'
@@ -25,10 +26,14 @@ type StoredActivity = {
   company_id: string
 }
 
-function send(method: string, path: string, data?: unknown) {
+async function send(method: string, path: string, data?: unknown) {
   return exports.default.fetch(path, {
     method,
-    headers: { 'content-type': 'application/json' },
+    headers: {
+      'content-type': 'application/json',
+      origin: 'http://example.com',
+      cookie: await adminCookie(),
+    },
     body: data === undefined ? undefined : JSON.stringify(data),
   })
 }
