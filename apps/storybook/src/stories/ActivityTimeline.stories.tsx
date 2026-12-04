@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import type { Meta, StoryObj } from '@storybook/react'
 import { expect, userEvent, within } from '@storybook/test'
-import { ActivityTimeline } from '../../../crm-monolith/src/ui/activities/ActivityTimeline'
-import type { Activity } from '../../../crm-monolith/src/ui/activities/ActivityTimeline'
+import { ActivityTimeline } from '../../../crm-gateway/src/ui/activities/ActivityTimeline'
+import type { Activity } from '../../../crm-gateway/src/ui/activities/ActivityTimeline'
 
 const eastId = '00000000-0000-4000-8000-0000000000e1'
 const westId = '00000000-0000-4000-8000-0000000000e2'

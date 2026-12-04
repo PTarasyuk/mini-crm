@@ -1,0 +1,23 @@
+{
+  "name": "@crm/activities",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev --port 8787",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "hono": "^4.13.23",
+    "zod": "^4.6.7",
+    "drizzle-orm": "^0.45.4"
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2",
+    "wrangler": "^4.170.0",
+    "vitest": "^4.1.12",
+    "@cloudflare/vitest-plugin": "^1.10.2",
+    "@types/node": "^24.19.4",
+    "drizzle-kit": "~0.31.11"
+  }
+}

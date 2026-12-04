@@ -1,6 +1,6 @@
 {
   "testRunner": "vitest",
-  "mutate": ["apps/crm-monolith/src/deals/deal-stage-policy.ts"],
+  "mutate": ["apps/crm-deals/src/deal-stage-policy.ts"],
   "plugins": ["@stryker-mutator/vitest-runner"],
   "coverageAnalysis": "perTest",
   "vitest": {

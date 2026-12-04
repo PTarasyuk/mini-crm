@@ -1,0 +1,36 @@
+{
+  "name": "@crm/gateway",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev --port 8787",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "build": "vite build"
+  },
+  "dependencies": {
+    "hono": "^4.13.23",
+    "zod": "^4.6.7",
+    "drizzle-orm": "^0.45.4",
+    "better-auth": "1.7.29",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "@tanstack/react-query": "^5.108.4",
+    "@tanstack/react-form": "^1.33.6",
+    "@tanstack/react-router": "^1.170.46",
+    "@tanstack/react-table": "^9.3.1",
+    "@crm/contracts": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2",
+    "wrangler": "^4.170.0",
+    "vitest": "^4.1.12",
+    "@cloudflare/vitest-plugin": "^1.10.2",
+    "drizzle-kit": "~0.31.11",
+    "auth": "1.7.29",
+    "vite": "^8.4.1",
+    "@types/node": "^24.19.4",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0"
+  }
+}

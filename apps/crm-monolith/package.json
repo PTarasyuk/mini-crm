@@ -5,8 +5,7 @@
   "scripts": {
     "dev": "wrangler dev --port 8787",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run",
-    "build": "vite build"
+    "test": "vitest run"
   },
   "dependencies": {
     "@crm/contracts": "workspace:*",
