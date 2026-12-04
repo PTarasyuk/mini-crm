@@ -5,9 +5,17 @@
   "exports": {
     "./http/openapi": "./src/http/openapi.ts",
     "./http/client": "./src/http/client.ts",
-    "./rpc": "./src/rpc/index.ts"
+    "./rpc": "./src/rpc/index.ts",
+    "./events": "./src/events/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run"
   },
   "dependencies": {
-    "openapi-fetch": "^0.17.0"
+    "openapi-fetch": "^0.17.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "vitest": "4.1.12"
   }
 }

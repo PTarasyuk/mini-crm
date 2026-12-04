@@ -11,5 +11,17 @@
       "database_id": "70600000-0000-4000-8000-000000000002",
       "migrations_dir": "migrations"
     }
-  ]
+  ],
+  "queues": {
+    "producers": [
+      {
+        "binding": "DIRECTORY_DEALS_QUEUE",
+        "queue": "directory-events-deals-q"
+      },
+      {
+        "binding": "DIRECTORY_ACTIVITIES_QUEUE",
+        "queue": "directory-events-activities-q"
+      }
+    ]
+  }
 }
