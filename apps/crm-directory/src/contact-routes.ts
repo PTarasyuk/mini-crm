@@ -1,3 +1,4 @@
+import { readCorrelationId } from '@crm/contracts/rpc'
 import { Hono } from 'hono'
 import type { Context } from 'hono'
 import { z } from 'zod'
@@ -27,7 +28,7 @@ function problem(
   message: string,
   fieldErrors?: Record<string, string[] | undefined>,
 ) {
-  const payload = { code, message, correlationId: crypto.randomUUID() }
+  const payload = { code, message, correlationId: readCorrelationId(c.req.header('x-correlation-id')) }
   return c.json(fieldErrors && Object.keys(fieldErrors).length
     ? { ...payload, fieldErrors }
     : payload, status)

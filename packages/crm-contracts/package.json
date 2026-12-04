@@ -4,7 +4,8 @@
   "type": "module",
   "exports": {
     "./http/openapi": "./src/http/openapi.ts",
-    "./http/client": "./src/http/client.ts"
+    "./http/client": "./src/http/client.ts",
+    "./rpc": "./src/rpc/index.ts"
   },
   "dependencies": {
     "openapi-fetch": "^0.17.0"

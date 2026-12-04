@@ -1,3 +1,4 @@
+import type { ResolveEntitiesResult } from '@crm/contracts/rpc'
 import { lookupCompanyContact, type CompanyContactLookup } from '../../crm-directory/src/public-port'
 
 export type { CompanyContactLookup }
@@ -5,6 +6,22 @@ export type { CompanyContactLookup }
 export type DealReferenceResult =
   | { ok: true }
   | { ok: false; status: 422; code: 'INVALID_REFERENCE'; message: string }
+
+export function lookupFromResolved(
+  companyId: string,
+  contactId: string | null,
+  resolved: ResolveEntitiesResult,
+): CompanyContactLookup {
+  const company = resolved.companies[companyId]
+  if (!company) return { company: 'ABSENT', contact: contactId ? 'ABSENT' : 'OMITTED' }
+  if (!contactId) return { company: company.status, contact: 'OMITTED' }
+  const contact = resolved.contacts[contactId]
+  if (!contact) return { company: company.status, contact: 'ABSENT' }
+  return {
+    company: company.status,
+    contact: contact.companyId === companyId ? 'OWNED' : 'FOREIGN',
+  }
+}
 
 export function referenceFromLookup(lookup: CompanyContactLookup): DealReferenceResult {
   if (lookup.company === 'ARCHIVED') {

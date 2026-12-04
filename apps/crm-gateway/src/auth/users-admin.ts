@@ -220,13 +220,13 @@ function problem(c: Context<AuthAppEnv>, error: unknown) {
     return c.json({
       code: error.code,
       message: error.message,
-      correlationId: crypto.randomUUID(),
+      correlationId: c.get('correlationId'),
     }, error.status)
   }
   return c.json({
     code: 'IDENTITY_UNAVAILABLE',
     message: 'Identity data is unavailable',
-    correlationId: crypto.randomUUID(),
+    correlationId: c.get('correlationId'),
   }, 503)
 }
 
@@ -244,7 +244,7 @@ export function createIdentityRoutes() {
       return c.json({
         code: 'INVALID_INPUT',
         message: 'Invalid invitation',
-        correlationId: crypto.randomUUID(),
+        correlationId: c.get('correlationId'),
       }, 400)
     }
     try {
@@ -266,7 +266,7 @@ export function createIdentityRoutes() {
       return c.json({
         code: 'INVALID_INPUT',
         message: 'Invalid role',
-        correlationId: crypto.randomUUID(),
+        correlationId: c.get('correlationId'),
       }, 400)
     }
     try {

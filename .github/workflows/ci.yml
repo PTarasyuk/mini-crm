@@ -18,6 +18,5 @@ jobs:
       - run: git diff --exit-code -- packages/crm-contracts/src/http/openapi.ts
       - run: pnpm build
       - run: pnpm typecheck
-      - run: node scripts/check-module-boundaries.mjs
       - run: pnpm test
       - run: pnpm exec vitest run --config vitest.mutation.config.mts

@@ -5,6 +5,7 @@ export type AuthAppEnv = {
   Bindings: AuthEnv
   Variables: {
     actorId: string
+    correlationId: string
   }
 }
 
@@ -71,7 +72,7 @@ export async function requireCommandAccess(c: Context<AuthAppEnv>, next: Next) {
     return c.json({
       code: decision.code,
       message: decision.message,
-      correlationId: crypto.randomUUID(),
+      correlationId: c.get('correlationId'),
     }, decision.status)
   }
   c.set('actorId', decision.actorId)

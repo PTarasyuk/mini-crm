@@ -1,7 +1,7 @@
 import { Hono } from 'hono'
 import type { Context } from 'hono'
 import { z } from 'zod'
-import { referenceFromLookup } from '../../../crm-deals/src/deal-references'
+import { lookupFromResolved, referenceFromLookup } from '../../../crm-deals/src/deal-references'
 import { isDealFailure, type DealRecord } from '../../../crm-deals/src/deal-service'
 import type { GatewayAppEnv } from '../gateway-env'
 
@@ -28,17 +28,31 @@ function problem(
   message: string,
   fieldErrors?: Record<string, string[] | undefined>,
 ) {
-  const payload = { code, message, correlationId: crypto.randomUUID() }
+  const payload = { code, message, correlationId: c.get('correlationId') ?? crypto.randomUUID() }
   return c.json(fieldErrors && Object.keys(fieldErrors).length
     ? { ...payload, fieldErrors }
     : payload, status)
 }
 
 async function withNextStep(c: Context<GatewayAppEnv>, rows: DealRecord[]) {
-  const needing = new Set(await c.env.ACTIVITIES_RPC.companiesNeedingNextStep(
+  const needing = new Set(await c.env.ACTIVITIES_RPC.getCompaniesWithoutNextStep(
     rows.map(row => row.companyId),
+    c.get('correlationId'),
   ))
   return rows.map(row => ({ ...row, needsNextStep: needing.has(row.companyId) }))
+}
+
+async function resolveReference(
+  c: Context<GatewayAppEnv>,
+  companyId: string,
+  contactId: string | null,
+) {
+  const resolved = await c.env.DIRECTORY_RPC.resolveEntities({
+    companyIds: [companyId],
+    contactIds: contactId ? [contactId] : [],
+    correlationId: c.get('correlationId'),
+  })
+  return referenceFromLookup(lookupFromResolved(companyId, contactId, resolved))
 }
 
 export function createDealRoutes() {
@@ -58,8 +72,7 @@ export function createDealRoutes() {
     }
     try {
       const contactId = input.data.contactId ?? null
-      const lookup = await c.env.DIRECTORY_RPC.lookupCompanyContact(input.data.companyId, contactId)
-      const reference = referenceFromLookup(lookup)
+      const reference = await resolveReference(c, input.data.companyId, contactId)
       if (!reference.ok) return problem(c, reference.status, reference.code, reference.message)
       const [deal] = await withNextStep(c, [await c.env.DEALS_RPC.createRecord(input.data)])
       if (!deal) throw new Error('Deal insert returned no row')
@@ -82,7 +95,11 @@ export function createDealRoutes() {
     try {
       const current = await c.env.DEALS_RPC.getRecord(dealId.data)
       if (!current) return problem(c, 404, 'NOT_FOUND', 'Deal not found')
-      const lookup = await c.env.DIRECTORY_RPC.lookupCompanyContact(current.companyId, current.contactId)
+      const lookup = lookupFromResolved(current.companyId, current.contactId, await c.env.DIRECTORY_RPC.resolveEntities({
+        companyIds: [current.companyId],
+        contactIds: current.contactId ? [current.contactId] : [],
+        correlationId: c.get('correlationId'),
+      }))
       const deal = await c.env.DEALS_RPC.changeStage(dealId.data, input.data, lookup)
       if (isDealFailure(deal)) return problem(c, deal.status, deal.code, deal.message)
       const [response] = await withNextStep(c, [deal])
