@@ -31,4 +31,5 @@ export async function lookupCompanyContact(
   return { company: company.status, contact: contactPresence }
 }
 
+export { listCompanies } from './company-service'
 export type { CompanyEnv } from './company-routes'

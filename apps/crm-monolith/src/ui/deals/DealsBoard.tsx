@@ -7,7 +7,7 @@ import type { ColumnDef } from '@tanstack/react-table'
 type DealColumn = ColumnDef<typeof coreFeatures, Deal>
 import { crmClient } from '@crm/contracts/http/client'
 import type { components } from '@crm/contracts/http/openapi'
-import { loadCompanies } from '../directory/company-api'
+import { loadCompanies } from '../directory/public-port'
 import { queryClient } from '../query/client'
 import {
   dealOrders,

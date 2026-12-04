@@ -2,7 +2,8 @@ import { Hono } from 'hono'
 import type { Context } from 'hono'
 import { z } from 'zod'
 import { createCompanyInput, updateCompanyInput } from './company-input'
-import { createCompany, isTaxIdConflict, listCompanies, updateCompany } from './company-service'
+import { listCompanies } from './public-port'
+import { createCompany, isTaxIdConflict, updateCompany } from './company-service'
 
 export type CompanyEnv = { Bindings: { DB: D1Database } }
 type ErrorStatus = 400 | 404 | 409 | 503
