@@ -1,6 +1,6 @@
 # Auth Runtime Verification
 
-Checked revision: Pending the sessions commit SHA.
+Checked revision: 41d0078620524577430f1a80c63825faad6a36bd
 Installed versions: better-auth@1.7.29, auth@1.7.29, drizzle-orm@0.45.4, hono@4.13.23, wrangler@4.170.0, tsx@^4.23.15. `pnpm --dir apps/crm-monolith exec auth --version` printed 1.7.29.
 Runtime: local workerd and local Worker at http://localhost:8787/. Protected preview was not run.
 Typecheck: Passed. `pnpm typecheck` completed for @crm/monolith.
