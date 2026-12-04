@@ -1,13 +1,11 @@
 import { and, eq } from 'drizzle-orm'
 import { drizzle } from 'drizzle-orm/d1'
-import { companiesNeedingNextStep } from '../activities/public-port'
-import { checkDealReferences } from './deal-references'
+import { referenceFromLookup, type CompanyContactLookup } from './deal-references'
 import { isStageEdgeAllowed } from './deal-stage-policy'
 import { deals } from './schema'
 
 type DealStage = (typeof deals.$inferSelect)['stage']
 export type DealRecord = typeof deals.$inferSelect
-export type DealResponse = DealRecord & { needsNextStep: boolean }
 
 export type CreateDealInput = {
   title: string
@@ -37,47 +35,42 @@ function failure(
   return { status, code, message }
 }
 
-export function isDealFailure(result: DealResponse | DealFailure): result is DealFailure {
+export function isDealFailure(result: DealRecord | DealFailure): result is DealFailure {
   return 'code' in result
 }
 
-async function withNextStep(db: D1Database, rows: DealRecord[]): Promise<DealResponse[]> {
-  const needing = await companiesNeedingNextStep(db, rows.map(row => row.companyId))
-  return rows.map(row => ({ ...row, needsNextStep: needing.has(row.companyId) }))
+export async function listDealRecords(db: D1Database): Promise<DealRecord[]> {
+  return drizzle(db).select().from(deals).orderBy(deals.updatedAt, deals.id)
 }
 
-export async function listDeals(db: D1Database) {
-  const rows = await drizzle(db).select().from(deals).orderBy(deals.updatedAt, deals.id)
-  return withNextStep(db, rows)
+export async function getDealRecord(db: D1Database, id: string): Promise<DealRecord | null> {
+  const [deal] = await drizzle(db).select().from(deals).where(eq(deals.id, id))
+  return deal ?? null
 }
 
-export async function createDeal(
+export async function createDealRecord(
   db: D1Database,
   input: CreateDealInput,
-): Promise<DealResponse | DealFailure> {
-  const contactId = input.contactId ?? null
-  const reference = await checkDealReferences(db, input.companyId, contactId)
-  if (!reference.ok) return reference
+): Promise<DealRecord> {
   const [deal] = await drizzle(db).insert(deals).values({
     id: crypto.randomUUID(),
     title: input.title,
     amount: input.amount,
     currency: input.currency?.toUpperCase() ?? 'USD',
     companyId: input.companyId,
-    contactId,
+    contactId: input.contactId ?? null,
     updatedAt: new Date().toISOString(),
   }).returning()
   if (!deal) throw new Error('Deal insert returned no row')
-  const [response] = await withNextStep(db, [deal])
-  if (!response) throw new Error('Deal insert returned no row')
-  return response
+  return deal
 }
 
-export async function changeDealStage(
+export async function changeDealStageRecord(
   db: D1Database,
   id: string,
   input: ChangeStageInput,
-): Promise<DealResponse | DealFailure> {
+  lookup: CompanyContactLookup,
+): Promise<DealRecord | DealFailure> {
   const database = drizzle(db)
   const [current] = await database.select().from(deals).where(eq(deals.id, id))
   if (!current) return failure(404, 'NOT_FOUND', 'Deal not found')
@@ -96,7 +89,7 @@ export async function changeDealStage(
   if (current.stage === 'LOST' && input.stage === 'QUALIFICATION' && reason.length === 0) {
     return failure(409, 'STAGE_CONFLICT', 'Reopening a lost deal requires a reason')
   }
-  const reference = await checkDealReferences(db, current.companyId, current.contactId)
+  const reference = referenceFromLookup(lookup)
   if (!reference.ok) return reference
   const [updated] = await database.update(deals).set({
     stage: input.stage,
@@ -109,7 +102,5 @@ export async function changeDealStage(
     eq(deals.version, current.version),
   )).returning()
   if (!updated) return failure(409, 'STAGE_CONFLICT', 'Deal was changed by another request')
-  const [response] = await withNextStep(db, [updated])
-  if (!response) throw new Error('Deal update returned no row')
-  return response
+  return updated
 }

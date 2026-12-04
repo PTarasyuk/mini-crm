@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import type { Meta, StoryObj } from '@storybook/react'
 import { expect, userEvent, within } from '@storybook/test'
-import { ContactsTable } from '../../../crm-monolith/src/ui/directory/ContactsTable'
-import type { Contact } from '../../../crm-monolith/src/ui/directory/contact-api'
+import { ContactsTable } from '../../../crm-gateway/src/ui/directory/ContactsTable'
+import type { Contact } from '../../../crm-gateway/src/ui/directory/contact-api'
 
 const companyId = '00000000-0000-4000-8000-000000000010'
 

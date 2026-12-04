@@ -6,7 +6,7 @@ import { safeReturnPath } from '../src/ui/auth/session-api'
 
 const origin = 'http://example.com'
 const bindings = env as typeof env & {
-  DB: D1Database
+  IDENTITY_DB: D1Database
   BETTER_AUTH_SECRET: string
   BETTER_AUTH_URL: string
 }
@@ -41,11 +41,11 @@ it('clears private query data and accepts only a same-origin return path', async
 it('signs out one user before another session starts', async () => {
   const password = 'session-ui-password'
   const first = await inviteUser({
-    DB: bindings.DB,
+    IDENTITY_DB: bindings.IDENTITY_DB,
     BETTER_AUTH_SECRET: bindings.BETTER_AUTH_SECRET,
     BETTER_AUTH_URL: bindings.BETTER_AUTH_URL,
   }, { name: 'First Session', email: 'first-session@example.test', password })
-  await bindings.DB.prepare('UPDATE "user" SET role = ? WHERE id = ?').bind('viewer', first.user.id).run()
+  await bindings.IDENTITY_DB.prepare('UPDATE "user" SET role = ? WHERE id = ?').bind('viewer', first.user.id).run()
   const signedIn = await send('/api/auth/sign-in/email', 'POST', {
     email: 'first-session@example.test',
     password,
@@ -63,7 +63,7 @@ it('signs out one user before another session starts', async () => {
   expect(body?.user?.id).toBeUndefined()
 
   const second = await inviteUser({
-    DB: bindings.DB,
+    IDENTITY_DB: bindings.IDENTITY_DB,
     BETTER_AUTH_SECRET: bindings.BETTER_AUTH_SECRET,
     BETTER_AUTH_URL: bindings.BETTER_AUTH_URL,
   }, { name: 'Second Session', email: 'second-session@example.test', password })

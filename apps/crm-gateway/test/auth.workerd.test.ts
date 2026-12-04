@@ -4,14 +4,14 @@ import { deactivateUser, inviteUser } from '../src/auth/invitations'
 
 const origin = 'http://example.com'
 const bindings = env as typeof env & {
-  DB: D1Database
+  IDENTITY_DB: D1Database
   BETTER_AUTH_SECRET: string
   BETTER_AUTH_URL: string
 }
 
 function authEnv() {
   return {
-    DB: bindings.DB,
+    IDENTITY_DB: bindings.IDENTITY_DB,
     BETTER_AUTH_SECRET: bindings.BETTER_AUTH_SECRET,
     BETTER_AUTH_URL: bindings.BETTER_AUTH_URL,
   }
@@ -55,7 +55,7 @@ it('rejects self-registration and the admin auth plugin', async () => {
     password: 'plugin-password',
   })
   expect(admin.status).toBe(403)
-  const stored = await bindings.DB.prepare('SELECT COUNT(*) AS count FROM "user"').first<{ count: number }>()
+  const stored = await bindings.IDENTITY_DB.prepare('SELECT COUNT(*) AS count FROM "user"').first<{ count: number }>()
   expect(stored?.count).toBe(0)
 })
 
@@ -78,18 +78,18 @@ it('signs in, signs out, expires, revokes, and deactivates an invited account', 
 
   const renewed = await signIn('invited@example.test', password)
   expect(renewed.response.status).toBe(200)
-  await bindings.DB.prepare('UPDATE "session" SET expires_at = 0 WHERE user_id = ?').bind(userId).run()
+  await bindings.IDENTITY_DB.prepare('UPDATE "session" SET expires_at = 0 WHERE user_id = ?').bind(userId).run()
   expect(await sessionRole(renewed.cookie)).toBeUndefined()
 
   const restored = await signIn('invited@example.test', password)
   expect(restored.response.status).toBe(200)
-  await bindings.DB.prepare('DELETE FROM "session" WHERE user_id = ?').bind(userId).run()
+  await bindings.IDENTITY_DB.prepare('DELETE FROM "session" WHERE user_id = ?').bind(userId).run()
   expect(await sessionRole(restored.cookie)).toBeUndefined()
 
   await deactivateUser(authEnv(), userId)
   const blocked = await signIn('invited@example.test', password)
   expect(blocked.response.status).not.toBe(200)
   expect(await sessionRole(blocked.cookie)).toBeUndefined()
-  const row = await bindings.DB.prepare('SELECT banned FROM "user" WHERE id = ?').bind(userId).first<{ banned: number }>()
+  const row = await bindings.IDENTITY_DB.prepare('SELECT banned FROM "user" WHERE id = ?').bind(userId).first<{ banned: number }>()
   expect(row?.banned).toBe(1)
 })

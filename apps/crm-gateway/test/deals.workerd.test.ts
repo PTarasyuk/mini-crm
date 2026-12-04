@@ -1,13 +1,18 @@
 import { env, exports } from 'cloudflare:workers'
 import { expect, it } from 'vitest'
-import { companiesNeedingNextStep } from '../src/activities/next-step'
+import { companiesNeedingNextStep } from '../../crm-activities/src/next-step'
 import { createDealRoutes } from '../src/deals/deal-routes'
 import { adminCookie } from './admin-session'
 
 const companies = 'http://example.com/api/directory/companies'
 const deals = 'http://example.com/api/deals'
 const activities = 'http://example.com/api/activities'
-const { DB } = env as typeof env & { DB: D1Database }
+const stores = env as typeof env & {
+  DIRECTORY_DB: D1Database
+  DEALS_DB: D1Database
+  ACTIVITIES_DB: D1Database
+}
+const DB = stores.DEALS_DB
 
 type Deal = {
   id: string
@@ -165,7 +170,7 @@ it('reopens a lost deal only with a reason and an active company', async () => {
     message: 'Reopening a lost deal requires a reason',
   })
   expect(await storedDeal(deal.id)).toEqual({ stage: 'LOST', version: 4, amount: 1999 })
-  await DB.prepare(`UPDATE companies SET status = 'ARCHIVED' WHERE id = ?`).bind(company.id).run()
+  await stores.DIRECTORY_DB.prepare(`UPDATE companies SET status = 'ARCHIVED' WHERE id = ?`).bind(company.id).run()
   const archived = await send('POST', stagePath(deal.id), {
     stage: 'QUALIFICATION',
     reason: 'The company returned',
@@ -177,7 +182,7 @@ it('reopens a lost deal only with a reason and an active company', async () => {
     correlationId: expect.any(String),
   })
   expect(await storedDeal(deal.id)).toEqual({ stage: 'LOST', version: 4, amount: 1999 })
-  await DB.prepare(`UPDATE companies SET status = 'ACTIVE' WHERE id = ?`).bind(company.id).run()
+  await stores.DIRECTORY_DB.prepare(`UPDATE companies SET status = 'ACTIVE' WHERE id = ?`).bind(company.id).run()
   const reopened = await send('POST', stagePath(deal.id), {
     stage: 'QUALIFICATION',
     reason: 'The company returned',
@@ -326,7 +331,7 @@ it('sets needsNextStep from an unfinished task and ignores other activity types'
 
   const systemId = crypto.randomUUID()
   const createdAt = '2026-01-01T00:00:00.000Z'
-  await DB.prepare(
+  await stores.ACTIVITIES_DB.prepare(
     `INSERT INTO activities
       (id, company_id, deal_id, type, body, is_completed, due_at, created_at)
      VALUES (?, ?, NULL, 'SYSTEM', 'audit', 0, NULL, ?)`,
@@ -349,7 +354,7 @@ it('sets needsNextStep from an unfinished task and ignores other activity types'
   const rows = await listed.json() as Deal[]
   expect(rows.find(row => row.companyId === open.id)?.needsNextStep).toBe(true)
   expect(rows.find(row => row.companyId === quiet.id)?.needsNextStep).toBe(false)
-  const stored = await DB.prepare(
+  const stored = await stores.ACTIVITIES_DB.prepare(
     'SELECT type, body, is_completed, created_at FROM activities WHERE id = ?',
   ).bind(systemId).first<{
     type: string

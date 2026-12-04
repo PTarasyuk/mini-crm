@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isStageEdgeAllowed } from '../../apps/crm-monolith/src/deals/deal-stage-policy'
+import { isStageEdgeAllowed } from '../../apps/crm-deals/src/deal-stage-policy'
 
 const stages = ['NEW', 'QUALIFICATION', 'PROPOSAL', 'WON', 'LOST'] as const
 const allowedEdges = new Set([

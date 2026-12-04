@@ -1,12 +1,12 @@
 import { env, exports } from 'cloudflare:workers'
 import { Hono } from 'hono'
 import { expect, it } from 'vitest'
-import { createContactRoutes } from '../src/directory/contact-routes'
-import type { CompanyEnv } from '../src/directory/company-routes'
+import { createContactRoutes } from '../../crm-directory/src/contact-routes'
+import type { CompanyEnv } from '../../crm-directory/src/company-routes'
 import { adminCookie } from './admin-session'
 
 const companies = 'http://example.com/api/directory/companies'
-const { DB } = env as typeof env & { DB: D1Database }
+const { DIRECTORY_DB: DB } = env as typeof env & { DIRECTORY_DB: D1Database }
 
 type Contact = {
   id: string

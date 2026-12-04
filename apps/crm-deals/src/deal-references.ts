@@ -1,15 +1,12 @@
-import { lookupCompanyContact } from '../directory/public-port'
+import { lookupCompanyContact, type CompanyContactLookup } from '../../crm-directory/src/public-port'
+
+export type { CompanyContactLookup }
 
 export type DealReferenceResult =
   | { ok: true }
   | { ok: false; status: 422; code: 'INVALID_REFERENCE'; message: string }
 
-export async function checkDealReferences(
-  db: D1Database,
-  companyId: string,
-  contactId: string | null,
-): Promise<DealReferenceResult> {
-  const lookup = await lookupCompanyContact(db, companyId, contactId)
+export function referenceFromLookup(lookup: CompanyContactLookup): DealReferenceResult {
   if (lookup.company === 'ARCHIVED') {
     return { ok: false, status: 422, code: 'INVALID_REFERENCE', message: 'Company is archived' }
   }
@@ -25,4 +22,12 @@ export async function checkDealReferences(
     }
   }
   return { ok: true }
+}
+
+export async function checkDealReferences(
+  db: D1Database,
+  companyId: string,
+  contactId: string | null,
+): Promise<DealReferenceResult> {
+  return referenceFromLookup(await lookupCompanyContact(db, companyId, contactId))
 }

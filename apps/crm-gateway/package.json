@@ -29,6 +29,7 @@
     "drizzle-kit": "~0.31.11",
     "auth": "1.7.29",
     "vite": "^8.4.1",
+    "@types/node": "^24.19.4",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0"
   }

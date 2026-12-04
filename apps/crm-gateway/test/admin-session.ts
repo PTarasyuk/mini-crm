@@ -3,7 +3,7 @@ import { inviteUser } from '../src/auth/invitations'
 
 const origin = 'http://example.com'
 const bindings = env as typeof env & {
-  DB: D1Database
+  IDENTITY_DB: D1Database
   BETTER_AUTH_SECRET: string
   BETTER_AUTH_URL: string
 }
@@ -19,7 +19,7 @@ async function createAdminCookie() {
   const email = 'maintainer@example.test'
   const password = 'maintainer-password'
   await inviteUser({
-    DB: bindings.DB,
+    IDENTITY_DB: bindings.IDENTITY_DB,
     BETTER_AUTH_SECRET: bindings.BETTER_AUTH_SECRET,
     BETTER_AUTH_URL: bindings.BETTER_AUTH_URL,
   }, {
@@ -27,7 +27,7 @@ async function createAdminCookie() {
     email,
     password,
   })
-  await bindings.DB.prepare('UPDATE "user" SET role = ? WHERE email = ?').bind('admin', email).run()
+  await bindings.IDENTITY_DB.prepare('UPDATE "user" SET role = ? WHERE email = ?').bind('admin', email).run()
   const response = await exports.default.fetch(origin + '/api/auth/sign-in/email', {
     method: 'POST',
     headers: { 'content-type': 'application/json', origin },

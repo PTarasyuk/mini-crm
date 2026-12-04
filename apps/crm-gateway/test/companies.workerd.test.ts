@@ -1,11 +1,11 @@
 import { env, exports } from 'cloudflare:workers'
 import { expect, it } from 'vitest'
-import { createCompanyRoutes } from '../src/directory/company-routes'
+import { createCompanyRoutes } from '../../crm-directory/src/company-routes'
 import { adminCookie } from './admin-session'
 
 const base = 'http://example.com/api/directory/companies'
 const origin = 'http://example.com'
-const { DB } = env as typeof env & { DB: D1Database }
+const { DIRECTORY_DB: DB } = env as typeof env & { DIRECTORY_DB: D1Database }
 
 async function send(method: string, data: unknown, path = base) {
   return exports.default.fetch(path, {

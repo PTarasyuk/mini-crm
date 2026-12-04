@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import type { Meta, StoryObj } from '@storybook/react'
 import { expect, fireEvent, userEvent, within } from '@storybook/test'
-import { DealsBoard } from '../../../crm-monolith/src/ui/deals/DealsBoard'
-import type { Deal } from '../../../crm-monolith/src/ui/deals/DealsBoard'
-import type { DealSearch } from '../../../crm-monolith/src/ui/deals/deal-search'
+import { DealsBoard } from '../../../crm-gateway/src/ui/deals/DealsBoard'
+import type { Deal } from '../../../crm-gateway/src/ui/deals/DealsBoard'
+import type { DealSearch } from '../../../crm-gateway/src/ui/deals/deal-search'
 
 const company = {
   id: '00000000-0000-4000-8000-000000000010',

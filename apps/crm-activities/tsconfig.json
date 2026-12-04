@@ -14,11 +14,9 @@
   },
   "include": [
     "src",
-    "web",
     "test",
     "vitest.config.ts",
     "worker-configuration.d.ts",
-    "drizzle.config.ts",
-    "scripts/bootstrap-local-admin.ts"
+    "drizzle.config.ts"
   ]
 }

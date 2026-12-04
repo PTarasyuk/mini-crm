@@ -4,7 +4,7 @@ import { adminCookie } from './admin-session'
 
 const companies = 'http://example.com/api/directory/companies'
 const activities = 'http://example.com/api/activities'
-const { DB } = env as typeof env & { DB: D1Database }
+const { ACTIVITIES_DB: DB } = env as typeof env & { ACTIVITIES_DB: D1Database }
 
 type Activity = {
   id: string

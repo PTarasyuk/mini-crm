@@ -86,7 +86,7 @@ function isRole(value: unknown): value is AccountRole {
 async function assertActiveAdmin(env: AuthEnv, actorId: string) {
   let actor: { id: string } | null
   try {
-    actor = await env.DB.prepare(
+    actor = await env.IDENTITY_DB.prepare(
       `SELECT id FROM "user" WHERE id = ? AND role = 'admin' AND COALESCE(banned, 0) = 0`,
     ).bind(actorId).first<{ id: string }>()
   } catch {
@@ -97,7 +97,7 @@ async function assertActiveAdmin(env: AuthEnv, actorId: string) {
 
 async function readAccount(env: AuthEnv, userId: string) {
   try {
-    return await env.DB.prepare(
+    return await env.IDENTITY_DB.prepare(
       `SELECT role, COALESCE(banned, 0) AS banned FROM "user" WHERE id = ?`,
     ).bind(userId).first<AccountRow>()
   } catch {
@@ -114,12 +114,12 @@ async function commitChange(
   audit: unknown[],
 ) {
   try {
-    await env.DB.batch([
-      env.DB.prepare(statement).bind(...values),
-      env.DB.prepare(auditSql).bind(...audit),
-      env.DB.prepare(revokeSql).bind(targetId),
+    await env.IDENTITY_DB.batch([
+      env.IDENTITY_DB.prepare(statement).bind(...values),
+      env.IDENTITY_DB.prepare(auditSql).bind(...audit),
+      env.IDENTITY_DB.prepare(revokeSql).bind(targetId),
     ])
-    return await env.DB.prepare('SELECT id FROM verification WHERE id = ?')
+    return await env.IDENTITY_DB.prepare('SELECT id FROM verification WHERE id = ?')
       .bind(auditId).first<{ id: string }>()
   } catch {
     throw new AccessError(503, 'IDENTITY_UNAVAILABLE', 'Identity data is unavailable')
@@ -206,7 +206,7 @@ export async function inviteManagedUser(
         data: { emailVerified: true },
       },
     })
-    await env.DB.prepare('UPDATE "user" SET role = ? WHERE id = ?')
+    await env.IDENTITY_DB.prepare('UPDATE "user" SET role = ? WHERE id = ?')
       .bind(invitation.role, created.user.id).run()
     return { id: created.user.id, email: created.user.email, role: invitation.role }
   } catch (error) {

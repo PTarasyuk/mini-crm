@@ -8,5 +8,5 @@ export default defineConfig({
     wrangler: { configPath: './wrangler.jsonc' },
     miniflare: { bindings: { TEST_MIGRATIONS: await readD1Migrations(path) } },
   }))],
-  test: { setupFiles: ['./test/apply-migrations.ts'] },
+  test: { setupFiles: ['./test/apply-migrations.ts'], passWithNoTests: true },
 })

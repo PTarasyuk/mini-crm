@@ -32,7 +32,7 @@ export async function authorizeCommand(
   method: string,
 ): Promise<AccessDecision> {
   try {
-    await env.DB.prepare('SELECT id FROM "user" LIMIT 1').first()
+    await env.IDENTITY_DB.prepare('SELECT id FROM "user" LIMIT 1').first()
   } catch {
     return denied(503, 'IDENTITY_UNAVAILABLE', 'Identity data is unavailable')
   }

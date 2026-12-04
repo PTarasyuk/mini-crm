@@ -1,8 +1,9 @@
 import { Hono } from 'hono'
 import type { Context } from 'hono'
 import { z } from 'zod'
-import type { CompanyEnv } from '../directory/public-port'
 import { completeActivity, createActivity, isActivityFailure, listActivities } from './activity-service'
+
+type ActivityEnv = { Bindings: { DB: D1Database } }
 
 type ErrorStatus = 400 | 403 | 404 | 503
 
@@ -15,7 +16,7 @@ const createActivityInput = z.object({
 }).strict()
 
 function problem(
-  c: Context<CompanyEnv>,
+  c: Context<ActivityEnv>,
   status: ErrorStatus,
   code: string,
   message: string,
@@ -33,7 +34,7 @@ function isSystemAttempt(value: unknown) {
 }
 
 export function createActivityRoutes() {
-  const routes = new Hono<CompanyEnv>()
+  const routes = new Hono<ActivityEnv>()
   routes.get('/', async c => {
     const companyId = c.req.query('companyId')
     if (companyId !== undefined) {

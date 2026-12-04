@@ -1,8 +1,9 @@
 import { Hono } from 'hono'
 import type { Context } from 'hono'
 import { z } from 'zod'
-import type { CompanyEnv } from '../directory/public-port'
-import { changeDealStage, createDeal, isDealFailure, listDeals } from './deal-service'
+import { referenceFromLookup } from '../../../crm-deals/src/deal-references'
+import { isDealFailure, type DealRecord } from '../../../crm-deals/src/deal-service'
+import type { GatewayAppEnv } from '../gateway-env'
 
 type ErrorStatus = 400 | 404 | 409 | 422 | 503
 
@@ -21,7 +22,7 @@ const changeStageInput = z.object({
 }).strict()
 
 function problem(
-  c: Context<CompanyEnv>,
+  c: Context<GatewayAppEnv>,
   status: ErrorStatus,
   code: string,
   message: string,
@@ -33,11 +34,18 @@ function problem(
     : payload, status)
 }
 
+async function withNextStep(c: Context<GatewayAppEnv>, rows: DealRecord[]) {
+  const needing = new Set(await c.env.ACTIVITIES_RPC.companiesNeedingNextStep(
+    rows.map(row => row.companyId),
+  ))
+  return rows.map(row => ({ ...row, needsNextStep: needing.has(row.companyId) }))
+}
+
 export function createDealRoutes() {
-  const routes = new Hono<CompanyEnv>()
+  const routes = new Hono<GatewayAppEnv>()
   routes.get('/', async c => {
     try {
-      return c.json(await listDeals(c.env.DB), 200)
+      return c.json(await withNextStep(c, await c.env.DEALS_RPC.listRecords()), 200)
     } catch {
       return problem(c, 503, 'STORE_UNAVAILABLE', 'Deal data is unavailable')
     }
@@ -49,8 +57,12 @@ export function createDealRoutes() {
         z.flattenError(input.error).fieldErrors)
     }
     try {
-      const deal = await createDeal(c.env.DB, input.data)
-      if (isDealFailure(deal)) return problem(c, deal.status, deal.code, deal.message)
+      const contactId = input.data.contactId ?? null
+      const lookup = await c.env.DIRECTORY_RPC.lookupCompanyContact(input.data.companyId, contactId)
+      const reference = referenceFromLookup(lookup)
+      if (!reference.ok) return problem(c, reference.status, reference.code, reference.message)
+      const [deal] = await withNextStep(c, [await c.env.DEALS_RPC.createRecord(input.data)])
+      if (!deal) throw new Error('Deal insert returned no row')
       return c.json(deal, 201)
     } catch {
       return problem(c, 503, 'STORE_UNAVAILABLE', 'Deal data is unavailable')
@@ -68,9 +80,14 @@ export function createDealRoutes() {
         z.flattenError(input.error).fieldErrors)
     }
     try {
-      const deal = await changeDealStage(c.env.DB, dealId.data, input.data)
+      const current = await c.env.DEALS_RPC.getRecord(dealId.data)
+      if (!current) return problem(c, 404, 'NOT_FOUND', 'Deal not found')
+      const lookup = await c.env.DIRECTORY_RPC.lookupCompanyContact(current.companyId, current.contactId)
+      const deal = await c.env.DEALS_RPC.changeStage(dealId.data, input.data, lookup)
       if (isDealFailure(deal)) return problem(c, deal.status, deal.code, deal.message)
-      return c.json(deal, 200)
+      const [response] = await withNextStep(c, [deal])
+      if (!response) throw new Error('Deal update returned no row')
+      return c.json(response, 200)
     } catch {
       return problem(c, 503, 'STORE_UNAVAILABLE', 'Deal data is unavailable')
     }

@@ -5,7 +5,7 @@ import { authOptions } from './options'
 import * as schema from './schema'
 
 export type AuthEnv = {
-  DB: D1Database
+  IDENTITY_DB: D1Database
   BETTER_AUTH_SECRET: string
   BETTER_AUTH_URL: string
 }
@@ -15,7 +15,7 @@ export function createWorkerAuth(env: AuthEnv) {
     ...authOptions,
     baseURL: env.BETTER_AUTH_URL,
     secret: env.BETTER_AUTH_SECRET,
-    database: drizzleAdapter(drizzle(env.DB, { schema }), {
+    database: drizzleAdapter(drizzle(env.IDENTITY_DB, { schema }), {
       provider: 'sqlite',
       schema,
     }),

@@ -1,8 +1,8 @@
 import { env } from 'cloudflare:workers'
 import { expect, it } from 'vitest'
-import { checkDealReferences } from '../src/deals/deal-references'
+import { checkDealReferences } from '../../crm-deals/src/deal-references'
 
-const { DB } = env as typeof env & { DB: D1Database }
+const { DIRECTORY_DB: DB } = env as typeof env & { DIRECTORY_DB: D1Database }
 
 async function insertCompany(status: 'ACTIVE' | 'ARCHIVED') {
   const id = crypto.randomUUID()
