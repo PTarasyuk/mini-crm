@@ -16,6 +16,7 @@ nav:
   - v0.5a Split the modules inside the monolith: v0.5a.md
   - v0.5b Add sessions and roles: v0.5b.md
   - v0.6 Split the CRM into four Workers: v0.6.md
+  - v0.7 Add queues and events: v0.7.md
   - Reference:
       - Before the first task: reference/minimum.md
       - Self-check: reference/self-check.md

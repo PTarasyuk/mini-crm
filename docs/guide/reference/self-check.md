@@ -49,3 +49,9 @@ Write your own prediction first. Then compare it with the explanation and run th
 - **Prediction.** An RPC call for every deal increases the number of calls together with the page size. When a required database fails, Gateway can still be alive, while readiness reports that it is not ready.
 - **Reason.** A batch removes duplicate IDs and splits the rest by the parameter limit. Liveness answers for Gateway itself, and readiness checks its dependencies.
 - **Evidence.** In `T-0.6-03`, check an empty batch, duplicates, and a batch that exceeds one batch's limit. In `T-0.6-04`, compare `/api/health/live` and `/api/health/ready` when a dependency fails.
+
+## v0.7 · Acknowledge after commit {#self-check-v0-7}
+
+- **Prediction.** If the Worker calls `ack` and then stops before the write, the archive can be visible without the matching audit in Timeline. If the failure happens after commit and before `ack`, a repeat delivery should leave the same one `SYSTEM` record.
+- **Reason.** Acknowledgement finishes delivery of the message. The audit and the processed `eventId` marker are written together, so a repeat after commit can be recognized.
+- **Evidence.** In `T-0.7-04`, simulate a failure before commit, repeat delivery of the same ID, and count the `SYSTEM` records for that event after a successful run.
