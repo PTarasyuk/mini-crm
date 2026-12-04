@@ -18,6 +18,7 @@ export type ActivityDraft = {
 
 type ActivityTimelineProps = {
   companyId: string
+  companyStatus?: 'ACTIVE' | 'ARCHIVED'
   activities?: Activity[]
   needsNextStep?: boolean
   onCreate?: (draft: ActivityDraft) => Promise<void>
@@ -38,10 +39,18 @@ export function ActivityTimeline(props: ActivityTimelineProps) {
       />
     )
   }
-  return <RemoteTimeline companyId={props.companyId} />
+  return <RemoteTimeline companyId={props.companyId} companyStatus={props.companyStatus} />
 }
 
-function RemoteTimeline({ companyId }: { companyId: string }) {
+const AUDIT_POLLS = 5
+
+function RemoteTimeline({
+  companyId,
+  companyStatus,
+}: {
+  companyId: string
+  companyStatus?: 'ACTIVE' | 'ARCHIVED'
+}) {
   const activities = useQuery({
     queryKey: activityQueryKey(companyId),
     queryFn: ({ signal }) => listActivities(companyId, signal),
@@ -52,6 +61,20 @@ function RemoteTimeline({ companyId }: { companyId: string }) {
     queryFn: ({ signal }) => loadNeedsNextStep(companyId, signal),
     retry: false,
   })
+  const [polls, setPolls] = useState(0)
+  useEffect(() => { setPolls(0) }, [companyId])
+  const waitingForAudit = companyStatus === 'ARCHIVED'
+    && !!activities.data
+    && !activities.data.some(activity => activity.type === 'SYSTEM')
+    && polls < AUDIT_POLLS
+  useEffect(() => {
+    if (!waitingForAudit) return undefined
+    const timer = setTimeout(() => {
+      void queryClient.invalidateQueries({ queryKey: activityQueryKey(companyId) })
+      setPolls(count => count + 1)
+    }, 400)
+    return () => clearTimeout(timer)
+  }, [waitingForAudit, companyId, polls])
 
   async function create(draft: ActivityDraft) {
     await createActivity(companyId, draft)
@@ -63,16 +86,21 @@ function RemoteTimeline({ companyId }: { companyId: string }) {
     await refreshCompany(companyId)
   }
 
-  if (activities.isPending || nextStep.isPending) return <p>Loading activities</p>
+  if (activities.isPending || nextStep.isPending) {
+    return <p>{companyStatus === 'ARCHIVED' ? 'PENDING' : 'Loading activities'}</p>
+  }
   if (activities.isError || nextStep.isError) return <p role="alert">Could not load activities</p>
   return (
-    <ActivityPanel
-      companyId={companyId}
-      activities={activities.data}
-      needsNextStep={nextStep.data}
-      onCreate={create}
-      onComplete={complete}
-    />
+    <>
+      {waitingForAudit && <p>PENDING</p>}
+      <ActivityPanel
+        companyId={companyId}
+        activities={activities.data}
+        needsNextStep={nextStep.data}
+        onCreate={create}
+        onComplete={complete}
+      />
+    </>
   )
 }
 

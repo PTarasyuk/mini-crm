@@ -3,6 +3,7 @@ export type Company = {
   name: string
   taxId: string | null
   city: string | null
+  status?: 'ACTIVE' | 'ARCHIVED'
 }
 
 export type CompanyDraft = { name: string; taxId: string; city: string }

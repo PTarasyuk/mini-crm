@@ -1,4 +1,4 @@
-import { parseEvent } from '@crm/contracts/events'
+import { parseEvent, type DomainEvent } from '@crm/contracts/events'
 
 export const companyArchiveQueues = [
   'directory-events-deals-q',
@@ -33,8 +33,24 @@ export type ArchiveBody = {
 }
 
 export type ArchiveResult =
-  | { httpStatus: 202 | 200, body: ArchiveBody }
+  | { httpStatus: 202 | 200, body: ArchiveBody, event: DomainEvent }
   | { httpStatus: 404 }
+
+type ArchiveQueues = {
+  deals?: { send(body: unknown): Promise<unknown> }
+  activities?: { send(body: unknown): Promise<unknown> }
+}
+
+export async function publishArchive(queues: ArchiveQueues, event: unknown) {
+  await Promise.all([queues.deals, queues.activities].map(async queue => {
+    if (!queue) return
+    try {
+      await queue.send(event)
+    } catch {
+      // The saved delivery stays PENDING until a later dispatcher sends it.
+    }
+  }))
+}
 
 function transitionKey(companyId: string) {
   return `COMPANY_ARCHIVED:${companyId}`
@@ -54,7 +70,7 @@ async function readEvent(db: D1Database, companyId: string) {
   ).bind(transitionKey(companyId)).first<EventRow>()
 }
 
-function archivedBody(companyId: string, event: EventRow): ArchiveBody {
+function archivedEvent(companyId: string, event: EventRow) {
   const parsed = parseEvent({
     eventId: event.event_id,
     eventType: 'COMPANY_ARCHIVED',
@@ -68,18 +84,21 @@ function archivedBody(companyId: string, event: EventRow): ArchiveBody {
   })
   if (parsed.eventType !== 'COMPANY_ARCHIVED') throw new Error('Archive event has the wrong type')
   return {
-    companyId,
-    status: 'ARCHIVED',
-    version: event.entity_version,
-    eventId: event.event_id,
-    delivery: 'PENDING',
+    body: {
+      companyId,
+      status: 'ARCHIVED' as const,
+      version: event.entity_version,
+      eventId: event.event_id,
+      delivery: 'PENDING' as const,
+    },
+    event: parsed,
   }
 }
 
 async function repeat(db: D1Database, companyId: string): Promise<ArchiveResult> {
   const event = await readEvent(db, companyId)
   if (!event) throw new Error('Archived company has no outbox event')
-  return { httpStatus: 200, body: archivedBody(companyId, event) }
+  return { httpStatus: 200, ...archivedEvent(companyId, event) }
 }
 
 export async function archiveCompany(
@@ -153,7 +172,7 @@ export async function archiveCompany(
     if (updated?.meta.changes === 1) {
       const saved = await readEvent(db, companyId)
       if (!saved || saved.event_id !== eventId) throw new Error('Archive event was not saved')
-      return { httpStatus: 202, body: archivedBody(companyId, saved) }
+      return { httpStatus: 202, ...archivedEvent(companyId, saved) }
     }
   } catch (error) {
     const afterFailure = await readCompany(db, companyId)

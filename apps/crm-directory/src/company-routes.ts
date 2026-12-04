@@ -5,13 +5,15 @@ import { z } from 'zod'
 import { createCompanyInput, updateCompanyInput } from './company-input'
 import { listCompanies } from './public-port'
 import { createCompany, isTaxIdConflict, updateCompany } from './company-service'
-import { archiveCompany } from './outbox/store'
+import { archiveCompany, publishArchive } from './outbox/store'
 
 export type CompanyEnv = {
   Bindings: {
     DB: D1Database
     BETTER_AUTH_SECRET: string
     BETTER_AUTH_URL: string
+    DIRECTORY_DEALS_QUEUE: Queue
+    DIRECTORY_ACTIVITIES_QUEUE: Queue
   }
 }
 type ErrorStatus = 400 | 404 | 409 | 503
@@ -88,6 +90,12 @@ export function createCompanyRoutes() {
         readCorrelationId(c.req.header('x-correlation-id')),
       )
       if (result.httpStatus === 404) return problem(c, 404, 'NOT_FOUND', 'Company not found')
+      if (result.httpStatus === 202) {
+        await publishArchive({
+          deals: c.env.DIRECTORY_DEALS_QUEUE,
+          activities: c.env.DIRECTORY_ACTIVITIES_QUEUE,
+        }, result.event)
+      }
       return c.json(result.body, result.httpStatus)
     } catch {
       return problem(c, 503, 'STORE_UNAVAILABLE', 'Company data is unavailable')
