@@ -4,10 +4,12 @@ import { pingDatabase } from '@crm/contracts/rpc'
 import { createActivityRoutes } from './activity-routes'
 import { companiesNeedingNextStep } from './next-step'
 
-const app = new Hono<{ Bindings: Env }>()
+type ActivityBindings = { DB: D1Database }
+
+const app = new Hono<{ Bindings: ActivityBindings }>()
 app.route('/api/activities', createActivityRoutes())
 
-export class ActivitiesRpc extends WorkerEntrypoint<Env> {
+export class ActivitiesRpc extends WorkerEntrypoint<ActivityBindings> {
   async dispatch(request: Request): Promise<Response> {
     return app.fetch(request, this.env, this.ctx)
   }

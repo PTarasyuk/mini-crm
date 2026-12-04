@@ -8,11 +8,11 @@ import {
   type ResolveEntitiesQuery,
   type ResolveEntitiesResult,
 } from '@crm/contracts/rpc'
-import { createCompanyRoutes } from './company-routes'
+import { createCompanyRoutes, type CompanyEnv } from './company-routes'
 import { createContactRoutes } from './contact-routes'
 import { companies, contacts } from './schema'
 
-const app = new Hono<{ Bindings: Env }>()
+const app = new Hono<CompanyEnv>()
 app.route('/api/directory/companies', createCompanyRoutes())
 app.route('/api/directory/companies/:companyId/contacts', createContactRoutes())
 
@@ -45,7 +45,7 @@ export async function resolveEntities(
   return result
 }
 
-export class DirectoryRpc extends WorkerEntrypoint<Env> {
+export class DirectoryRpc extends WorkerEntrypoint<CompanyEnv['Bindings']> {
   async dispatch(request: Request): Promise<Response> {
     return app.fetch(request, this.env, this.ctx)
   }

@@ -12,7 +12,9 @@ import {
 } from './deal-service'
 import type { CompanyContactLookup } from './deal-references'
 
-export class DealsRpc extends WorkerEntrypoint<Env> {
+type DealBindings = { DB: D1Database }
+
+export class DealsRpc extends WorkerEntrypoint<DealBindings> {
   async listRecords(): Promise<DealRecord[]> {
     return listDealRecords(this.env.DB)
   }
