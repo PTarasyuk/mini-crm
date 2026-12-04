@@ -11,5 +11,25 @@
       "database_id": "70600000-0000-4000-8000-000000000004",
       "migrations_dir": "migrations"
     }
-  ]
+  ],
+  "queues": {
+    "consumers": [
+      {
+        "queue": "directory-events-activities-q",
+        "max_retries": 3,
+        "max_batch_size": 10,
+        "max_batch_timeout": 5,
+        "max_concurrency": 2,
+        "dead_letter_queue": "directory-events-activities-dlq"
+      },
+      {
+        "queue": "deals-events-activities-q",
+        "max_retries": 3,
+        "max_batch_size": 10,
+        "max_batch_timeout": 5,
+        "max_concurrency": 2,
+        "dead_letter_queue": "deals-events-activities-dlq"
+      }
+    ]
+  }
 }

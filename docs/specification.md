@@ -43,3 +43,8 @@ Negative: Revoked sessions fail, and the final active Admin cannot be removed.
 
 Result: Gateway routes to three private domain Workers and owns a separate Identity D1.
 Negative: A failed dependency changes readiness without making unaffected panels unusable.
+
+## v0.7
+
+Result: Archiving a company closes open deals asynchronously and records its audit.
+Negative: Repeating the archive returns 200 without new events or SYSTEM entries.
