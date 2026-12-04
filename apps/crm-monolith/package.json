@@ -28,6 +28,7 @@
     "@types/react-dom": "^19.3.0",
     "auth": "1.7.29",
     "drizzle-kit": "~0.31.11",
+    "tsx": "^4.23.15",
     "typescript": "^7.0.2",
     "vite": "^8.4.1",
     "vitest": "^4.1.12",

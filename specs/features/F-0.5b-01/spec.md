@@ -5,7 +5,10 @@ Negative case: Revoked sessions fail, and the final active Admin cannot be remov
 
 ## User Stories
 
-<!-- Add the approved user stories before implementation. State the actor, action, and value. -->
+As an Admin, I want to invite an account and end its session, so only invited people can enter Mini-CRM.
+
+- An invitation creates an account. Open self-registration is rejected.
+- The invited user can sign in and sign out. After the session expires, is revoked, or the account is deactivated, that session no longer authorizes a request.
 
 ## Acceptance
 - T-0.5b-01: Record exact package versions and confirm the initial typecheck.

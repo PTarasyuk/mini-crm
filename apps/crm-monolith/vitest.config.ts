@@ -11,6 +11,8 @@ export default defineConfig({
           TEST_MIGRATIONS: await readD1Migrations(
             fileURLToPath(new URL('./migrations', import.meta.url)),
           ),
+          BETTER_AUTH_SECRET: '0123456789abcdef0123456789abcdef',
+          BETTER_AUTH_URL: 'http://example.com',
         },
       },
     })),

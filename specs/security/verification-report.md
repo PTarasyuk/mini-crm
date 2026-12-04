@@ -1,13 +1,13 @@
 # Auth Runtime Verification
 
-Checked revision: Pending
-Installed versions: better-auth@1.7.29, auth@1.7.29, drizzle-orm@0.45.4, hono@4.13.23, wrangler@4.170.0. `pnpm --dir apps/crm-monolith exec auth --version` printed 1.7.29.
-Runtime: local workerd and protected preview if available.
+Checked revision: Pending the sessions commit SHA.
+Installed versions: better-auth@1.7.29, auth@1.7.29, drizzle-orm@0.45.4, hono@4.13.23, wrangler@4.170.0, tsx@^4.23.15. `pnpm --dir apps/crm-monolith exec auth --version` printed 1.7.29.
+Runtime: local workerd and local Worker at http://localhost:8787/. Protected preview was not run.
 Typecheck: Passed. `pnpm typecheck` completed for @crm/monolith.
-CLI schema generation and SQL review: Pending
-Local D1 migrations (apply and list): Pending
-First local Admin and Worker login: Pending
-Invitation, logout, expiry, revocation and deactivation: Pending
-Session and cookie behavior: Pending
-Evidence: `pnpm typecheck` passed after installing better-auth@1.7.29 and auth@1.7.29 with --save-exact.
-Remaining findings: Pending
+CLI schema generation and SQL review: `auth generate` required `--yes` in non-interactive mode and wrote `src/auth/schema.ts`. `drizzle-kit generate --name identity` wrote `migrations/0004_identity.sql`. The SQL adds `user`, `session`, `account`, and `verification` only. `email` is unique and not null. `session.user_id` and `account.user_id` reference `user.id` with `ON DELETE cascade`. Token, image, role, ban reason, and ban expiry columns are nullable. `banned` is nullable with default false.
+Local D1 migrations (apply and list): `0004_identity.sql` applied locally, 10 commands. The following list reported no migrations to apply. `PRAGMA table_info("user")` matches the generated columns: id, name, email, email_verified, image, created_at, updated_at, role, banned, ban_reason, ban_expires.
+First local Admin and Worker login: Bootstrap created admin@example.test. Sign-in returned 200. `get-session` returned role admin. Sign-out returned 200. The same cookie then had no active session.
+Invitation, logout, expiry, revocation and deactivation: `pnpm test` auth workerd tests invited an account, signed in, signed out, expired the session, deleted the session, and deactivated the account. Self-registration and `/api/auth/admin/create-user` returned 403. The local sign-up and admin plugin requests also returned 403.
+Session and cookie behavior: The local sign-in `Set-Cookie` included HttpOnly and SameSite. It did not include Secure on http://localhost:8787/. The cookie value was not stored.
+Evidence: `pnpm typecheck` passed. `pnpm test` passed 28 tests. Local sign-in 200, role admin, sign-out 200, no active session afterward.
+Remaining findings: Viewer 403, last-Admin 409, and the session UI are not part of this stage.

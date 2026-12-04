@@ -5,7 +5,13 @@ import { createCompanyInput, updateCompanyInput } from './company-input'
 import { listCompanies } from './public-port'
 import { createCompany, isTaxIdConflict, updateCompany } from './company-service'
 
-export type CompanyEnv = { Bindings: { DB: D1Database } }
+export type CompanyEnv = {
+  Bindings: {
+    DB: D1Database
+    BETTER_AUTH_SECRET: string
+    BETTER_AUTH_URL: string
+  }
+}
 type ErrorStatus = 400 | 404 | 409 | 503
 
 function problem(
