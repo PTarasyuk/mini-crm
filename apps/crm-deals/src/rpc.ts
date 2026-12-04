@@ -23,7 +23,7 @@ export class DealsRpc extends WorkerEntrypoint<DealBindings> {
     return getDealRecord(this.env.DB, id)
   }
 
-  async createRecord(input: CreateDealInput): Promise<DealRecord> {
+  async createRecord(input: CreateDealInput): Promise<DealRecord | DealFailure> {
     return createDealRecord(this.env.DB, input)
   }
 

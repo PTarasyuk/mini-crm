@@ -17,7 +17,7 @@ export type DirectoryBinding = {
 export type DealsBinding = {
   listRecords(): Promise<DealRecord[]>
   getRecord(id: string): Promise<DealRecord | null>
-  createRecord(input: CreateDealInput): Promise<DealRecord>
+  createRecord(input: CreateDealInput): Promise<DealRecord | DealFailure>
   changeStage(
     id: string,
     input: ChangeStageInput,
