@@ -33,3 +33,8 @@ Negative: The API rejects edits to SYSTEM audit entries with 403.
 
 Result: The monolith has explicit Directory, Deals and Activities ownership boundaries.
 Negative: A forbidden import fails the boundary check and moved use cases remain compatible.
+
+## v0.5b
+
+Result: Invited users sign in and can perform only role-allowed operations.
+Negative: Revoked sessions fail, and the final active Admin cannot be removed.
