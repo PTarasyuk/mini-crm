@@ -1,6 +1,7 @@
 import { createRoot } from 'react-dom/client'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { Link, Outlet, RouterProvider, createRootRoute, createRoute, createRouter } from '@tanstack/react-router'
+import { SessionGuard } from '../src/ui/auth/SessionGuard'
 import { queryClient } from '../src/ui/query/client'
 import { HealthScreen } from '../src/ui/HealthScreen'
 import { CompanyDirectory } from '../src/ui/directory/CompanyDirectory'
@@ -69,6 +70,8 @@ const container = document.getElementById('root')
 if (!container) throw new Error('Missing root element')
 createRoot(container).render(
   <QueryClientProvider client={queryClient}>
-    <RouterProvider router={router} />
+    <SessionGuard>
+      <RouterProvider router={router} />
+    </SessionGuard>
   </QueryClientProvider>,
 )

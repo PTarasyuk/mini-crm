@@ -15,7 +15,7 @@ export class CompanyError extends Error {
 }
 
 export async function loadCompanies(signal?: AbortSignal): Promise<Company[]> {
-  const response = await fetch(base, { signal })
+  const response = await fetch(base, { signal, credentials: 'same-origin' })
   if (!response.ok) throw new CompanyError(response.status)
   return response.json()
 }
@@ -23,6 +23,7 @@ export async function loadCompanies(signal?: AbortSignal): Promise<Company[]> {
 export async function saveCompany(data: CompanyDraft, id: string | null) {
   const response = await fetch(id ? base + '/' + encodeURIComponent(id) : base, {
     method: id ? 'PATCH' : 'POST',
+    credentials: 'same-origin',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify(data),
   })

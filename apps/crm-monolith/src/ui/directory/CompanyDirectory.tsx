@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
+import { AccessNotice } from '../auth/SignInScreen'
 import { CompanyError, loadCompanies, saveCompany } from './company-api'
 import type { Company, CompanyDraft } from './company-api'
 import { ActivityTimeline } from '../activities/ActivityTimeline'
@@ -15,6 +16,7 @@ export function CompanyDirectory() {
   const [saving, setSaving] = useState(false)
   const [conflict, setConflict] = useState(false)
   const [message, setMessage] = useState('')
+  const [access, setAccess] = useState<401 | 403 | null>(null)
   const [selectedId, setSelectedId] = useState<string | null>(null)
 
   useEffect(() => {
@@ -42,6 +44,7 @@ export function CompanyDirectory() {
     setSaving(true)
     setConflict(false)
     setMessage('')
+    setAccess(null)
     try {
       await saveCompany(draft, editing)
       setCompanies(await loadCompanies())
@@ -50,7 +53,9 @@ export function CompanyDirectory() {
       setMessage('Company saved')
     } catch (error) {
       if (error instanceof CompanyError && error.status === 409) setConflict(true)
-      else setMessage('Could not save or reload the company')
+      else if (error instanceof CompanyError && (error.status === 401 || error.status === 403)) {
+        setAccess(error.status)
+      } else setMessage('Could not save or reload the company')
     } finally {
       setSaving(false)
     }
@@ -95,6 +100,7 @@ export function CompanyDirectory() {
           onChange={e => setDraft({ ...draft, city: e.target.value })} />
         <button disabled={saving}>{editing ? 'Save changes' : 'Add company'}</button>
       </form>
+      {access && <AccessNotice status={access} />}
       <p role="status">{message}</p>
     </section>
   )
