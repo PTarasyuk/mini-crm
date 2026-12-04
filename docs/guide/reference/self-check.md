@@ -37,3 +37,9 @@ Write your own prediction first. Then compare it with the explanation and run th
 - **Prediction.** A direct import of the Directory schema ties Deals to Directory's internal tables and structure. A schema change can require a change in Deals.
 - **Reason.** The public port records the operations and results that are needed. Directory decides how to store its own data.
 - **Evidence.** In `T-0.5a-01`, compare an allowed port import with the refusal for a direct import. In `T-0.5a-02`, repeat the same HTTP scenario before and after the move and record the actual result in the pull request.
+
+## v0.5b · Server-side role check {#self-check-v0-5b}
+
+- **Prediction.** A Viewer with a valid session can try to send a command directly, even when the UI has no button. The server returns `403`. After the session is revoked, a protected request returns `401`. After two concurrent changes, at least one active Admin remains.
+- **Reason.** The server checks identity and permission separately for every command. An atomic condition during the write protects the last Admin.
+- **Evidence.** In `T-0.5b-03`, run a protected write as Viewer directly and check that the data keeps its state. Separately check the concurrent Admin changes. In `T-0.5b-02`, repeat the request with a revoked session.

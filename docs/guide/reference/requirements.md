@@ -45,7 +45,7 @@ As a CRM user, I want to see Activity history and complete a `TASK`, so I know w
 - A created `NOTE` appears on the Timeline. After the last open `TASK` is completed, the next-action indicator updates for that Company.
 - A user's attempt to change a `SYSTEM` record returns `403`. The audit record keeps its previous content.
 
-**`v0.5b` · Roles and sessions · `T-0.5b-02`–`T-0.5b-04`**
+**[`v0.5b`](../v0.5b.md#v0-5b) · Roles and sessions · [`T-0.5b-02`](../v0.5b.md#t-0-5b-02)–[`T-0.5b-04`](../v0.5b.md#t-0-5b-04)**
 
 As an Admin, I want to invite users and revoke their sessions, so I can manage access to Mini-CRM.
 
